@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Poppins, Francois_One } from 'next/font/google'
 import '@/styles/globals.css'
+import { Toaster } from "@/components/ui/sonner"
 
 const poppins = Poppins({
   variable: '--font-poppins',
@@ -32,6 +33,7 @@ export default function RootLayout({
         className={`${poppins.variable} ${francoisOne.variable} font-sans antialiased`}
       >
         {children}
+        <Toaster />
       </body>
     </html>
   )

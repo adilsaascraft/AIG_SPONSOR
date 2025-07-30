@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Search } from "lucide-react"
+import { Search, Filter} from "lucide-react"
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -48,6 +48,7 @@ export function DataTable<TData, TValue>({
   )
   const [columnVisibility, setColumnVisibility] =
   React.useState<VisibilityState>({})
+  const [rowSelection, setRowSelection] = React.useState({})
 
   const table = useReactTable({
     data,
@@ -59,21 +60,23 @@ export function DataTable<TData, TValue>({
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
+    onRowSelectionChange: setRowSelection,
     state: {
       sorting,
       columnFilters,
       columnVisibility,
+      rowSelection,
     },
   })
 
   return (
     <div>
-     <div className="flex items-center justify-between gap-4 py-4 flex-wrap">
+     <div className="flex items-center gap-4 py-3 flex-wrap">
   {/* Filter Button */}
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <Button variant="outline">
-        Filters
+        <Filter/>
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="start">

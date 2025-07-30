@@ -31,7 +31,7 @@ const sideTabs: SideTab[] = [
     baseUrl: 'accomodation',
     subtabs: [
       { name: 'Summary', icon: FileText },
-      { name: 'All Accomodation', icon: FileText },
+      { name: 'All Registrations', icon: FileText },
     ],
   },
   {

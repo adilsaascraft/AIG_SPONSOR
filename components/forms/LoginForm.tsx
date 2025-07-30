@@ -40,7 +40,7 @@ export function LoginForm() {
       ) {
         localStorage.setItem('token', 'mock-token')
         localStorage.setItem('showWelcomeToast', 'true')
-        setTimeout(() => router.replace('/dashboard'), 1000)
+        setTimeout(() => router.replace('/home/dashboard'), 1000)
       } else {
         setError('Invalid email or password')
       }
