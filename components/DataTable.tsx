@@ -1,18 +1,18 @@
 "use client"
 import * as React from "react"
-import { Search, Filter} from "lucide-react"
+import { Search, Filter } from "lucide-react"
 import {
   ColumnDef,
-  ColumnFiltersState,
   SortingState,
   VisibilityState,
-  flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  flexRender,
 } from "@tanstack/react-table"
+
 
 import {
   Table,
@@ -30,7 +30,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Button } from "./ui/button"
-
 import { DataTablePagination } from "@/components/Pagination"
 
 interface DataTableProps<TData, TValue> {
@@ -38,45 +37,56 @@ interface DataTableProps<TData, TValue> {
   data: TData[]
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends Record<string, any>, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  )
-  const [columnVisibility, setColumnVisibility] =
-  React.useState<VisibilityState>({})
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState({})
+  const [globalFilter, setGlobalFilter] = React.useState("")
 
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
-    onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
+    getPaginationRowModel: getPaginationRowModel(),
     state: {
       sorting,
-      columnFilters,
       columnVisibility,
       rowSelection,
+      globalFilter,
+    },
+    onSortingChange: setSorting,
+    onColumnVisibilityChange: setColumnVisibility,
+    onRowSelectionChange: setRowSelection,
+    onGlobalFilterChange: setGlobalFilter,
+
+    // ✅ Custom global filter function
+    globalFilterFn: (row, columnId, filterValue: string) => {
+      const search = filterValue.toLowerCase()
+
+      // Match against multiple fields
+      return (
+        row.original.name?.toLowerCase().includes(search) ||
+        row.original.email?.toLowerCase().includes(search) ||
+        row.original.mobile?.toString().includes(search) ||
+        row.original.regNo?.toLowerCase().includes(search) ||
+        row.original.hotel?.toLowerCase().includes(search)
+      )
     },
   })
 
   return (
     <div>
-     <div className="flex items-center gap-4 py-3 flex-wrap">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 py-3 w-full">
   {/* Filter Button */}
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
-      <Button variant="outline">
-        <Filter/>
+      <Button variant="outline" className="shrink-0">
+        <Filter />
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="start">
@@ -97,18 +107,18 @@ export function DataTable<TData, TValue>({
   </DropdownMenu>
 
   {/* Search Input */}
-  <div className="relative max-w-sm w-full sm:w-auto">
+  <div className="relative flex-1 min-w-[200px] max-w-xs">
     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
     <Input
-      placeholder="Search name..."
-      value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
-      onChange={(event) =>
-        table.getColumn("name")?.setFilterValue(event.target.value)
-      }
-      className="pl-10 bg-white"
+      placeholder="Type here to search..."
+      value={globalFilter}
+      onChange={(e) => setGlobalFilter(e.target.value)}
+      className="pl-10 bg-white w-full"
     />
   </div>
 </div>
+
+
       <div className="overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
@@ -118,7 +128,10 @@ export function DataTable<TData, TValue>({
                   <TableHead key={header.id}>
                     {header.isPlaceholder
                       ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
                   </TableHead>
                 ))}
               </TableRow>
@@ -127,7 +140,10 @@ export function DataTable<TData, TValue>({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -146,7 +162,6 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      {/* ✅ Custom pagination below */}
       <DataTablePagination table={table} />
     </div>
   )
