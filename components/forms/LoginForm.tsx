@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { loginSchema, LoginFormData } from '@/schemas/loginSchema'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
@@ -11,42 +11,53 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import ReCAPTCHA from 'react-google-recaptcha'
+
+const SITE_KEY = '6LcE4ZQrAAAAAIsULPxiody5LixezEJQxepFdfGb' // <-- Replace with your reCAPTCHA site key
 
 export function LoginForm() {
-    const router = useRouter()
-    const [error, setError] = useState('')
-    const [isLoading, setIsLoading] = useState(false)
+  const router = useRouter()
+  const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
 
-    const {
-      register,
-      handleSubmit,
-      formState: { errors },
-    } = useForm<LoginFormData>({
-      resolver: zodResolver(loginSchema),
-    })
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  })
 
-    const onSubmit = async (data: LoginFormData) => {
-      setError('')
-      setIsLoading(true)
+  const recaptchaRef = useRef<ReCAPTCHA>(null)
 
-      const hardcodedEmail = 'sponsor@aig.com'
-      const hardcodedPassword = 'sponsor@123'
+  const onSubmit = async (data: LoginFormData) => {
+    setError('')
+    setIsLoading(true)
 
-      await new Promise((res) => setTimeout(res, 5000))
-
-      if (
-        data.email === hardcodedEmail &&
-        data.password === hardcodedPassword
-      ) {
-        localStorage.setItem('token', 'mock-token')
-        localStorage.setItem('showWelcomeToast', 'true')
-        setTimeout(() => router.replace('/home/dashboard'), 1000)
-      } else {
-        setError('Invalid email or password')
-      }
-
+    if (!captchaToken) {
+      setError('Please complete the reCAPTCHA')
       setIsLoading(false)
+      return
     }
+
+    // Mock delay
+    await new Promise((res) => setTimeout(res, 5000))
+
+    // Mock credentials
+    const hardcodedEmail = 'sponsor@aig.com'
+    const hardcodedPassword = 'sponsor@123'
+
+    if (data.email === hardcodedEmail && data.password === hardcodedPassword) {
+      localStorage.setItem('token', 'mock-token')
+      localStorage.setItem('showWelcomeToast', 'true')
+      setTimeout(() => router.replace('/home/dashboard'), 1000)
+    } else {
+      setError('Invalid email or password')
+    }
+
+    setIsLoading(false)
+  }
 
   return (
     <div className={cn('flex flex-col gap-6')}>
@@ -92,29 +103,39 @@ export function LoginForm() {
                   <p className="text-red-500 text-sm">
                     {errors.password.message}
                   </p>
-                )}{' '}
+                )}
               </div>
+
+              {/* Google reCAPTCHA */}
+              <div>
+                <ReCAPTCHA
+                  sitekey={SITE_KEY}
+                  ref={recaptchaRef}
+                  onChange={(token) => setCaptchaToken(token)}
+                  onExpired={() => setCaptchaToken(null)}
+                />
+              </div>
+
               {error && <p className="text-red-500 text-sm">{error}</p>}
+
               <Button
                 type="submit"
                 disabled={isLoading}
                 className={`
-    w-full px-4 py-2 rounded-lg
-    bg-sky-800 text-white font-semibold
-    transition duration-200 ease-in-out
-    hover:bg-sky-900 active:scale-95
-    flex items-center justify-center gap-2
-    disabled:opacity-60 disabled:cursor-not-allowed
-    shadow-md hover:shadow-lg
-  `}
+                  w-full px-4 py-2 rounded-lg
+                  bg-sky-800 text-white font-semibold
+                  transition duration-200 ease-in-out
+                  hover:bg-sky-900 active:scale-95
+                  flex items-center justify-center gap-2
+                  disabled:opacity-60 disabled:cursor-not-allowed
+                  shadow-md hover:shadow-lg
+                `}
               >
                 {isLoading ? (
-                  <>
-                    <div className="relative flex items-center">
-                      <div className="h-4 w-4 rounded-full bg-white animate-pulse" />
-                      <span className="ml-2">Authenticating...</span>
-                    </div>
-                  </>
+                  <div className="relative flex items-center">
+                    <div className="h-4 w-4 rounded-full bg-white animate-pulse" />
+                    <span className="ml-2">Authenticating...</span>
+                  </div>
                 ) : (
                   'Login'
                 )}
@@ -137,8 +158,9 @@ export function LoginForm() {
         </CardContent>
       </Card>
       <div className="text-gray-800 *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
-        By clicking continue, you agree to our <a href="/terms">Terms of Service</a>{' '}
-        and <a href="/privacy-policy">Privacy Policy</a>.
+        By clicking continue, you agree to our{' '}
+        <a href="/terms">Terms of Service</a> and{' '}
+        <a href="/privacy-policy">Privacy Policy</a>.
       </div>
     </div>
   )
