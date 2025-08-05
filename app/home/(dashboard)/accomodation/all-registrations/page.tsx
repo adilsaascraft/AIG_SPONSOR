@@ -7,7 +7,13 @@ import { DataTable } from "@/components/DataTable";
 import { summaryData as initialData } from "@/data/accomodation";
 import { AccomodationSummaryHeader } from "@/components/columns/AccomodationSummaryHeader";
 import AccomodationForm from "@/components/forms/AccomodationForm";
-import { Sheet, SheetContent} from '@/components/ui/sheet';
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function AllRegistrationPage() {
   const [data, setData] = useState<AccomodationSummaryHeader[]>(initialData);
@@ -54,15 +60,22 @@ export default function AllRegistrationPage() {
         </Button>
       </div>
 
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetContent side="right">
+      {/* Dialog */}
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent className="max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {editItem ? "Edit Accommodation" : "Add Accommodation"}
+            </DialogTitle>
+          </DialogHeader>
+
           <AccomodationForm
             onSave={handleSave}
             existingAccommodations={data}
             editingItem={editItem}
           />
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       <div className="bg-[#F7FAFF] min-h-[100vh] flex-1 rounded-xl md:min-h-min p-6">
         <DataTable columns={columns(onDelete, onEdit)} data={data} />

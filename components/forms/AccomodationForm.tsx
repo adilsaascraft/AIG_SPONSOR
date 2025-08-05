@@ -118,22 +118,16 @@ export default function AccomodationForm({
 
   return (
     <div className="flex flex-col h-screen bg-white">
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b">
-        <h2 className="text-xl font-semibold">
-          {editingItem ? 'Edit Accommodation' : 'Add Accommodation'}
-        </h2>
-      </div>
 
       {/* Form */}
       <form
         id="add"
         onSubmit={handleSubmit(onSubmit)}
-        className="flex-1 overflow-y-auto p-4 space-y-4"
+        className="flex-1 overflow-y-auto space-y-4"
       >
         {/* Search Input */}
         <div>
-          <Label className="text-sm font-medium">Search Delegates</Label>
+          <Label className="text-sm font-medium ">Search Delegates</Label>
           <Input
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
