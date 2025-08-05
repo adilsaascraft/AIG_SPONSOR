@@ -1,5 +1,6 @@
 "use client"
 import * as React from "react"
+import { rankItem } from "@tanstack/match-sorter-utils"
 import { Search, Filter } from "lucide-react"
 import {
   ColumnDef,
@@ -47,37 +48,34 @@ export function DataTable<TData extends Record<string, any>, TValue>({
   const [globalFilter, setGlobalFilter] = React.useState("")
 
   const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    state: {
-      sorting,
-      columnVisibility,
-      rowSelection,
-      globalFilter,
-    },
-    onSortingChange: setSorting,
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
-    onGlobalFilterChange: setGlobalFilter,
+  data,
+  columns,
+  getCoreRowModel: getCoreRowModel(),
+  getSortedRowModel: getSortedRowModel(),
+  getFilteredRowModel: getFilteredRowModel(),
+  getPaginationRowModel: getPaginationRowModel(),
+  state: {
+    sorting,
+    columnVisibility,
+    rowSelection,
+    globalFilter,
+  },
+  onSortingChange: setSorting,
+  onColumnVisibilityChange: setColumnVisibility,
+  onRowSelectionChange: setRowSelection,
+  onGlobalFilterChange: setGlobalFilter,
 
-    // ✅ Custom global filter function
-    globalFilterFn: (row, columnId, filterValue: string) => {
-      const search = filterValue.toLowerCase()
+  // ✅ Updated fuzzy global filter
+  globalFilterFn: (row, columnId, filterValue: string) => {
+    const search = filterValue.toLowerCase().trim()
 
-      // Match against multiple fields
-      return (
-        row.original.name?.toLowerCase().includes(search) ||
-        row.original.email?.toLowerCase().includes(search) ||
-        row.original.mobile?.toString().includes(search) ||
-        row.original.regNo?.toLowerCase().includes(search) ||
-        row.original.hotel?.toLowerCase().includes(search)
-      )
-    },
-  })
+    return row.getVisibleCells().some((cell) => {
+      const value = String(cell.getValue() ?? "")
+      const rank = rankItem(value, search)
+      return rank.passed
+    })
+  },
+})
 
   return (
     <div>

@@ -65,7 +65,6 @@ export default function AccomodationForm({
       checkIn: editingItem.checkIn,
       checkOut: editingItem.checkOut,
     });
-    setSearchTerm(editingItem.name); 
   }
 }, [editingItem, reset]);
 
