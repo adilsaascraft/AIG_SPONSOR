@@ -33,7 +33,7 @@ export default function AllRegistrationPage() {
     setIsOpen(false);
   };
 
-  const handleEdit = (entry: AccomodationSummaryHeader) => {
+  const onEdit = (entry: AccomodationSummaryHeader) => {
     setEditItem(entry);
     setIsOpen(true);
   };
@@ -65,7 +65,7 @@ export default function AllRegistrationPage() {
       </Sheet>
 
       <div className="bg-[#F7FAFF] min-h-[100vh] flex-1 rounded-xl md:min-h-min p-6">
-        <DataTable columns={columns(onDelete, handleEdit)} data={data} />
+        <DataTable columns={columns(onDelete, onEdit)} data={data} />
       </div>
     </div>
   );
