@@ -1,8 +1,8 @@
-"use client"
-import { ColumnDef } from "@tanstack/react-table"
-import { ArrowUpDown, MoreHorizontal } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+"use client";
+import { ColumnDef } from "@tanstack/react-table";
+import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -14,28 +14,32 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-   DropdownMenuSeparator,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 
 export type AccomodationSummaryHeader = {
-  id: string
-  regNo: string
-  name: string
-  email: string
-  mobile: number
-  hotel: string
-  checkIn: string
-  checkOut: string
-}
+  id: string;
+  regNo: string;
+  name: string;
+  email: string;
+  mobile: number;
+  hotel: string;
+  checkIn: string;
+  checkOut: string;
+};
 
-export const columns = (onDelete: (id: string) => void): ColumnDef<AccomodationSummaryHeader>[] => [
+// 🧩 Accept onDelete & onEdit
+export const columns = (
+  onDelete: (id: string) => void,
+  onEdit: (item: AccomodationSummaryHeader) => void
+): ColumnDef<AccomodationSummaryHeader>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -110,66 +114,69 @@ export const columns = (onDelete: (id: string) => void): ColumnDef<AccomodationS
     accessorKey: "checkOut",
     header: "Check-out",
   },
- {
-  id: "actions",
-  header: "Action",
-  cell: ({ row }) => {
-    const data = row.original;
+  {
+    id: "actions",
+    header: "Action",
+    cell: ({ row }) => {
+      const data = row.original;
 
-    return (
-      <AlertDialog>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
-              size="icon"
-            >
-              <MoreHorizontal />
-              <span className="sr-only">Open menu</span>
-            </Button>
-          </DropdownMenuTrigger>
+      return (
+        <AlertDialog>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+                size="icon"
+              >
+                <MoreHorizontal />
+                <span className="sr-only">Open menu</span>
+              </Button>
+            </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" className="w-32">
-            <DropdownMenuItem>Edit</DropdownMenuItem>
-            <DropdownMenuSeparator />
-
-            <AlertDialogTrigger asChild>
-              <DropdownMenuItem className="text-red-600 focus:bg-red-100 hover:bg-red-50">
-                Delete
+            <DropdownMenuContent align="end" className="w-32">
+              {/* ✅ Edit Handler */}
+              <DropdownMenuItem onClick={() => onEdit(data)}>
+                Edit
               </DropdownMenuItem>
-            </AlertDialogTrigger>
-          </DropdownMenuContent>
-        </DropdownMenu>
 
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete{" "}
-              <strong>{data.name}</strong>{" 's"} record.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                onDelete(data.id); // Your existing delete function
-                toast.success("Deleted successfully", {
-                description: `${data.name}'s record has been removed.`,
-                });
-              }}
-            >
-              Continue
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    );
+              <DropdownMenuSeparator />
+
+              <AlertDialogTrigger asChild>
+                <DropdownMenuItem className="text-red-600 focus:bg-red-100 hover:bg-red-50">
+                  Delete
+                </DropdownMenuItem>
+              </AlertDialogTrigger>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will permanently delete{" "}
+                <strong>{data.name}</strong>
+                {"'s"} record.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  onDelete(data.id);
+                  toast.success("Deleted successfully", {
+                    description: `${data.name}'s record has been removed.`,
+                  });
+                }}
+              >
+                Continue
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      );
+    },
+    enableSorting: false,
+    enableHiding: false,
   },
-  enableSorting: false,
-  enableHiding: false,
-}
-
-
-]
+];
