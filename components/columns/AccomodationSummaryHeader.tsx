@@ -29,7 +29,7 @@ export type AccomodationSummaryHeader = {
   regNo: string;
   name: string;
   email: string;
-  mobile: number;
+  mobile: string;
   hotel: string;
   checkIn: string;
   checkOut: string;
