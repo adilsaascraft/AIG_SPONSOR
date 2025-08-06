@@ -7,7 +7,13 @@ import { DataTable } from "@/components/DataTable";
 import { summaryData as initialData } from "@/data/accomodation";
 import { AccomodationSummaryHeader } from "@/components/columns/AccomodationSummaryHeader";
 import AccomodationForm from "@/components/forms/AccomodationForm";
-import { Sheet, SheetContent} from '@/components/ui/sheet';
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function SummaryPage() {
   const [data, setData] = useState<AccomodationSummaryHeader[]>(initialData);
@@ -20,12 +26,10 @@ export default function SummaryPage() {
 
   const handleSave = (newEntry: AccomodationSummaryHeader) => {
     if (editItem) {
-      // Edit mode
       setData((prev) =>
         prev.map((item) => (item.id === newEntry.id ? newEntry : item))
       );
     } else {
-      // Add mode
       setData((prev) => [...prev, newEntry]);
     }
 
@@ -42,18 +46,23 @@ export default function SummaryPage() {
     <>
       <div className="p-4">
         <h1 className="text-2xl font-bold">Summary</h1>
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetContent side="right">
-          <AccomodationForm
-            onSave={handleSave}
-            existingAccommodations={data}
-            editingItem={editItem}
-          />
-        </SheetContent>
-      </Sheet>
+
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+          <DialogContent className="max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>{editItem ? "Edit" : "Add"} Accommodation</DialogTitle>
+            </DialogHeader>
+
+            <AccomodationForm
+              onSave={handleSave}
+              existingAccommodations={data}
+              editingItem={editItem}
+            />
+          </DialogContent>
+        </Dialog>
+
         <RegistrationSummaryCard />
-        
-        {/* Table */}
+
         <div className="bg-[#F7FAFF] min-h-[100vh] flex-1 rounded-xl md:min-h-min p-6">
           <DataTable columns={columns(onDelete, onEdit)} data={data} />
         </div>

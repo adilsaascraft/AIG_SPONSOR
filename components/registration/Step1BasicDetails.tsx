@@ -17,7 +17,6 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 
 // ✅ Schema for validation
@@ -43,10 +42,6 @@ const schema = z.object({
   mealPreference: z
     .enum(["veg", "non-veg", "jain"])
     .refine((val) => !!val, { message: "Meal preference is required" }),
-
-  registrationCategory: z
-    .enum(["member", "trade", "student", "non-member"])
-    .refine((val) => !!val, { message: "Registration category is required" }),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -223,66 +218,6 @@ export default function Step1BasicDetails({ onNext }: { onNext: () => void }) {
             <p className="text-sm text-red-600">{errors.gender.message}</p>
           )}
         </div>
-      </div>
-
-      {/* Registration Categories */}
-      <div className="space-y-2">
-        <Label className="font-medium">Select Registration Category</Label>
-        <RadioGroup
-          defaultValue={basicDetails.registrationCategory}
-          onValueChange={(val) =>
-            setValue(
-              "registrationCategory",
-              val as FormData["registrationCategory"]
-            )
-          }
-          className="space-y-2"
-        >
-          {[
-            {
-              id: "r1",
-              value: "member",
-              label: "Member",
-              price: "₹ 15,170.00",
-            },
-            {
-              id: "r2",
-              value: "trade",
-              label: "Trade Delegates",
-              price: "₹ 14,000.00",
-            },
-            {
-              id: "r3",
-              value: "student",
-              label: "Technologists/Students",
-              price: "₹ 20,000.00",
-            },
-            {
-              id: "r4",
-              value: "non-member",
-              label: "Non-Member",
-              price: "₹ 28,563.00",
-            },
-          ].map(({ id, value, label, price }) => (
-            <div
-              key={id}
-              className="flex items-center justify-between border rounded-lg p-3"
-            >
-              <div className="flex items-center gap-2 ">
-                <RadioGroupItem value={value} id={id} />
-                <Label htmlFor={id}>{label}</Label>
-              </div>
-              <div className="text-right">
-                <p>{price}</p>
-              </div>
-            </div>
-          ))}
-        </RadioGroup>
-        {errors.registrationCategory && (
-          <p className="text-sm text-red-600">
-            {errors.registrationCategory.message}
-          </p>
-        )}
       </div>
 
       {/* Submit */}

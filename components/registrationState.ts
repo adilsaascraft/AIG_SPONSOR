@@ -9,7 +9,6 @@ export type RegistrationCategory =
 export type Gender = "male" | "female" | "other";
 export type MealPreference = "veg" | "non-veg" | "jain";
 
-// Main form type
 export type BasicDetails = {
   prefix?: string;
   fullName: string;
@@ -29,7 +28,6 @@ export type BasicDetails = {
   registrationCategory: RegistrationCategory;
 };
 
-// Accompanying person type
 export type AccompanyingPerson = {
   name: string;
   age: string;
@@ -38,7 +36,6 @@ export type AccompanyingPerson = {
   mealPreference: MealPreference;
 };
 
-// Badge info type for success page
 export type BadgeInfo = {
   qrCodeUrl: string;
   name: string;
@@ -47,7 +44,7 @@ export type BadgeInfo = {
   workshop?: string;
 };
 
-// Zustand store shape
+// Store shape
 type RegistrationState = {
   currentStep: number;
   basicDetails: BasicDetails;
@@ -57,6 +54,11 @@ type RegistrationState = {
   skippedAccompanying: boolean;
   skippedWorkshops: boolean;
 
+  // Edit mode state
+  isEditMode: boolean;
+  editId: string | null;
+
+  // Actions
   setStep: (step: number) => void;
   updateBasicDetails: (data: Partial<BasicDetails>) => void;
   setAccompanyingPersons: (data: AccompanyingPerson[]) => void;
@@ -64,11 +66,20 @@ type RegistrationState = {
   setSelectedWorkshops: (workshops: string[]) => void;
   skipWorkshops: () => void;
   setBadgeInfo: (info: BadgeInfo) => void;
+
+  startEdit: (
+    data: {
+      id: string;
+      basicDetails: BasicDetails;
+      accompanyingPersons: AccompanyingPerson[];
+      selectedWorkshops: string[];
+    }
+  ) => void;
+
   resetForm: () => void;
 };
 
-
-// ✅ Initial values
+// Initial state
 const initialBasicDetails: BasicDetails = {
   prefix: "",
   fullName: "",
@@ -88,16 +99,18 @@ const initialBasicDetails: BasicDetails = {
   registrationCategory: "member",
 };
 
+// Store
 export const useRegistrationStore = create<RegistrationState>((set) => ({
   currentStep: 1,
   basicDetails: initialBasicDetails,
   accompanyingPersons: [],
   selectedWorkshops: [],
   badgeInfo: null,
-
-  // SKIP FLAGS INIT
   skippedAccompanying: false,
   skippedWorkshops: false,
+
+  isEditMode: false,
+  editId: null,
 
   setStep: (step) => set({ currentStep: step }),
 
@@ -119,6 +132,18 @@ export const useRegistrationStore = create<RegistrationState>((set) => ({
 
   setBadgeInfo: (info) => set({ badgeInfo: info }),
 
+  startEdit: ({ id, basicDetails, accompanyingPersons, selectedWorkshops }) =>
+    set({
+      editId: id,
+      isEditMode: true,
+      currentStep: 1,
+      basicDetails,
+      accompanyingPersons,
+      selectedWorkshops,
+      skippedAccompanying: accompanyingPersons.length === 0,
+      skippedWorkshops: selectedWorkshops.length === 0,
+    }),
+
   resetForm: () =>
     set({
       currentStep: 1,
@@ -128,5 +153,7 @@ export const useRegistrationStore = create<RegistrationState>((set) => ({
       badgeInfo: null,
       skippedAccompanying: false,
       skippedWorkshops: false,
+      isEditMode: false,
+      editId: null,
     }),
 }));

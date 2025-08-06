@@ -29,10 +29,13 @@ export type RegistrationSummaryHeader = {
   regNo: string
   name: string
   email: string
-  mobile: number
+  mobile: string
 }
 
-export const columns = (onDelete: (id: string) => void): ColumnDef<RegistrationSummaryHeader>[] => [
+export const columns = (
+  onDelete: (id: string) => void,
+  onEdit?: (row: RegistrationSummaryHeader) => void
+): ColumnDef<RegistrationSummaryHeader>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -95,66 +98,66 @@ export const columns = (onDelete: (id: string) => void): ColumnDef<RegistrationS
     accessorKey: "mobile",
     header: "Mobile No.",
   },
- {
-  id: "actions",
-  header: "Action",
-  cell: ({ row }) => {
-    const data = row.original;
+  {
+    id: "actions",
+    header: "Action",
+    cell: ({ row }) => {
+      const data = row.original;
 
-    return (
-      <AlertDialog>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
-              size="icon"
-            >
-              <MoreHorizontal />
-              <span className="sr-only">Open menu</span>
-            </Button>
-          </DropdownMenuTrigger>
+      return (
+        <AlertDialog>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+                size="icon"
+              >
+                <MoreHorizontal />
+                <span className="sr-only">Open menu</span>
+              </Button>
+            </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" className="w-32">
-            <DropdownMenuItem>Edit</DropdownMenuItem>
-            <DropdownMenuSeparator />
-
-            <AlertDialogTrigger asChild>
-              <DropdownMenuItem className="text-red-600 focus:bg-red-100 hover:bg-red-50">
-                Delete
+            <DropdownMenuContent align="end" className="w-32">
+              <DropdownMenuItem onClick={() => onEdit?.(row.original)}>
+                Edit
               </DropdownMenuItem>
-            </AlertDialogTrigger>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              <DropdownMenuSeparator />
 
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete{" "}
-              <strong>{data.name}</strong>{" 's"} record.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                onDelete(data.id); // Your existing delete function
-                toast.success("Deleted successfully", {
-                description: `${data.name}'s record has been removed.`,
-                });
-              }}
-            >
-              Continue
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    );
+              <AlertDialogTrigger asChild>
+                <DropdownMenuItem className="text-red-600 focus:bg-red-100 hover:bg-red-50">
+                  Delete
+                </DropdownMenuItem>
+              </AlertDialogTrigger>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will permanently delete <strong>{data.name}</strong>{" ' "} record.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  onDelete(data.id);
+                  toast.success("Deleted successfully", {
+                    description: `${data.name}'s record has been removed.`,
+                  });
+                }}
+              >
+                Continue
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      );
+    },
+    enableSorting: false,
+    enableHiding: false,
   },
-  enableSorting: false,
-  enableHiding: false,
-}
+];
 
-
-]

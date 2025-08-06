@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -6,8 +5,8 @@ import { useRegistrationStore } from "@/components/registrationState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { v4 as uuidv4 } from "uuid";
 
 const workshopMap: Record<string, { title: string; date: string }> = {
   ws1: {
@@ -22,9 +21,21 @@ const workshopMap: Record<string, { title: string; date: string }> = {
 
 type Section = "basic" | "accompany" | "workshop" | null;
 
-export default function Step4ConfirmPay({}: { onBack: () => void }) {
+type Step4ConfirmPayProps = {
+  onBack: () => void;
+  onAddRegistration: (entry: {
+    regNo: string;
+    name: string;
+    email: string;
+    mobile: string;
+  }) => void;
+};
+
+export default function Step4ConfirmPay({
+  onBack,
+  onAddRegistration,
+}: Step4ConfirmPayProps) {
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
   const {
     basicDetails,
     accompanyingPersons,
@@ -50,13 +61,11 @@ export default function Step4ConfirmPay({}: { onBack: () => void }) {
     const isEditing = editingSection === section;
 
     if (isEditing) {
-      // Save values
       if (section === "basic") updateBasicDetails(tempBasic);
       if (section === "accompany") setAccompanyingPersons([tempAccompany]);
       if (section === "workshop") setSelectedWorkshops(tempWorkshop);
       setEditingSection(null);
     } else {
-      // Reset temp values from store
       if (section === "basic") setTempBasic({ ...basicDetails });
       if (section === "accompany") setTempAccompany({ ...initialAccompany });
       if (section === "workshop") setTempWorkshop([...selectedWorkshops]);
@@ -72,12 +81,18 @@ export default function Step4ConfirmPay({}: { onBack: () => void }) {
 
     setLoading(true);
 
-    // Simulate dummy loading delay
+    const newEntry = {
+      regNo: uuidv4(),
+      name: basicDetails.fullName,
+      email: basicDetails.email,
+      mobile: basicDetails.phone,
+    };
+
     setTimeout(() => {
+      onAddRegistration(newEntry);
       toast.success("Registration submitted successfully!");
-      router.push("/registration/success");
       setLoading(false);
-    }, 1500); // 1.5 seconds delay
+    }, 1000);
   };
 
   return (
@@ -245,7 +260,6 @@ export default function Step4ConfirmPay({}: { onBack: () => void }) {
                     </span>
                     <div className="text-right">
                       <p className="text-gray-500">{w.title}</p>
-                      <p className="font-medium">₹ 8,555.00</p>
                     </div>
                   </div>
                 );
@@ -254,10 +268,10 @@ export default function Step4ConfirmPay({}: { onBack: () => void }) {
           </section>
         )}
 
-        {/* Order Summary */}
+        {/* Registration Summary */}
         <section>
           <h3 className="text-sm font-semibold border-b-2 border-[#00509E] pb-1 text-[#003B73] mb-2">
-            Order Summary
+            Registration Summary
           </h3>
           <div className="text-sm space-y-1">
             <div className="flex justify-between">
@@ -269,37 +283,27 @@ export default function Step4ConfirmPay({}: { onBack: () => void }) {
                   </>
                 )}
               </span>
-              <span>₹ 18,555.00</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Tax</span>
-              <span>₹ 2,000.00</span>
-            </div>
-            <hr />
-            <div className="flex justify-between font-semibold text-base">
-              <span>Total</span>
-              <span>₹ 20,555.00</span>
             </div>
           </div>
         </section>
 
         {/* Confirm Button */}
         <div className="text-center pt-4">
-          <Button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="bg-[#00509E] hover:bg-[#003B73] text-white transition-all duration-200"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Processing...
-              </>
-            ) : (
-              "Confirm & Pay"
-            )}
-          </Button>
-        </div>
+        <Button
+          onClick={handleSubmit}
+          disabled={loading}
+          className="bg-[#00509E] hover:bg-[#003B73] text-white transition-all duration-200"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Processing...
+            </>
+          ) : (
+            "Confirm Registration"
+          )}
+        </Button>
+      </div>
       </div>
     </div>
   );

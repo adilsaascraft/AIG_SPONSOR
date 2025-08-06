@@ -12,17 +12,14 @@ const preWorkshops = [
   {
     id: "pre1",
     title: "Lorem ipsum dolor sit amet consectetur.",
-    amount: 8555,
   },
   {
     id: "pre2",
     title: "Lorem ipsum dolor sit amet consectetur.",
-    amount: 8555,
   },
   {
     id: "pre3",
     title: "Lorem ipsum dolor sit amet consectetur.",
-    amount: 8555,
   },
 ];
 
@@ -30,17 +27,14 @@ const postWorkshops = [
   {
     id: "post1",
     title: "Lorem ipsum dolor sit amet consectetur.",
-    amount: 8555,
   },
   {
     id: "post2",
     title: "Lorem ipsum dolor sit amet consectetur.",
-    amount: 8555,
   },
   {
     id: "post3",
     title: "Lorem ipsum dolor sit amet consectetur.",
-    amount: 8555,
   },
 ];
 
@@ -107,10 +101,6 @@ export default function Step3SelectWorkshop({
                 <RadioGroupItem value={ws.id} id={ws.id} />
                 <Label htmlFor={ws.id}>{ws.title}</Label>
               </div>
-              <div className="text-right">
-                <p>₹ {ws.amount.toLocaleString("en-IN")}</p>
-                <p className="text-muted-foreground text-sm">₹ 0.00</p>
-              </div>
             </div>
           ))}
           <div className="flex items-center gap-3">
@@ -138,10 +128,6 @@ export default function Step3SelectWorkshop({
               <div className="flex items-center gap-3">
                 <RadioGroupItem value={ws.id} id={ws.id} />
                 <Label htmlFor={ws.id}>{ws.title}</Label>
-              </div>
-              <div className="text-right">
-                <p>₹ {ws.amount.toLocaleString("en-IN")}</p>
-                <p className="text-muted-foreground text-sm">₹ 0.00</p>
               </div>
             </div>
           ))}
