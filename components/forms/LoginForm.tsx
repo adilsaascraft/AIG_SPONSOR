@@ -11,9 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import ReCAPTCHA from 'react-google-recaptcha'
+// import ReCAPTCHA from 'react-google-recaptcha'
 
-const SITE_KEY = '6LcE4ZQrAAAAAIsULPxiody5LixezEJQxepFdfGb' // <-- Replace with your reCAPTCHA site key
+// const SITE_KEY = '6LcE4ZQrAAAAAIsULPxiody5LixezEJQxepFdfGb' // <-- Replace with your reCAPTCHA site key
 
 export function LoginForm() {
   const router = useRouter()
@@ -29,17 +29,17 @@ export function LoginForm() {
     resolver: zodResolver(loginSchema),
   })
 
-  const recaptchaRef = useRef<ReCAPTCHA>(null)
+  // const recaptchaRef = useRef<ReCAPTCHA>(null)
 
   const onSubmit = async (data: LoginFormData) => {
     setError('')
     setIsLoading(true)
 
-    if (!captchaToken) {
-      setError('Please complete the reCAPTCHA')
-      setIsLoading(false)
-      return
-    }
+    // if (!captchaToken) {
+    //   setError('Please complete the reCAPTCHA')
+    //   setIsLoading(false)
+    //   return
+    // }
 
     // Mock delay
     await new Promise((res) => setTimeout(res, 5000))
@@ -107,14 +107,14 @@ export function LoginForm() {
               </div>
 
               {/* Google reCAPTCHA */}
-              <div>
+              {/* <div>
                 <ReCAPTCHA
                   sitekey={SITE_KEY}
                   ref={recaptchaRef}
                   onChange={(token) => setCaptchaToken(token)}
                   onExpired={() => setCaptchaToken(null)}
                 />
-              </div>
+              </div> */}
 
               {error && <p className="text-red-500 text-sm">{error}</p>}
 
