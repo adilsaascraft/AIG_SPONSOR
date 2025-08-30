@@ -22,7 +22,7 @@ const sideTabs: SideTab[] = [
     baseUrl: 'registration',
     subtabs: [
       { name: 'Summary', icon: FileText },
-      { name: 'All Registrations', icon: Users },
+      { name: 'Attendee Registrations', icon: Users },
     ],
   },
   {

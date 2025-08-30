@@ -1,13 +1,13 @@
 'use client';
 
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import sideTabs from '@/components/SidebarSections';
 
 export default function Sidebar() {
-  const router = useRouter();
   const pathname = usePathname();
   const [isSubtabCollapsed, setIsSubtabCollapsed] = useState(false);
 
@@ -25,42 +25,37 @@ export default function Sidebar() {
     };
   }, [pathname]);
 
-  const handleTabClick = (tab: typeof sideTabs[number]) => {
-    const firstSub = tab.subtabs[0];
-    if (firstSub) {
-      const slug = firstSub.name.toLowerCase().replace(/\s+/g, '-');
-      router.push(`/home/${tab.baseUrl}/${slug}`);
-    } else {
-      router.push(`/home/${tab.baseUrl}`);
-    }
-  };
-
-  const handleSubtabClick = (tab: typeof sideTabs[number], subtabName: string) => {
-    const slug = subtabName.toLowerCase().replace(/\s+/g, '-');
-    router.push(`/home/${tab.baseUrl}/${slug}`);
-  };
-
   return (
     <div className="flex min-h-screen">
       {/* Main Tabs Sidebar */}
       <div className="w-[105px] bg-blue-100 border-r border-gray-300">
         <div className="flex flex-col items-center py-4 space-y-3">
-          {sideTabs.map(tab => (
-            <button
-              key={tab.name}
-              onClick={() => handleTabClick(tab)}
-              className={cn(
-                'w-full py-2 px-1 flex flex-col items-center text-xs hover:bg-gray-300 border-l-[3px]',
-                activeTab === tab.name
-                  ? 'bg-white text-sky-800 font-semibold border-sky-800'
-                  : 'text-black border-transparent'
-              )}
-              title={tab.name}
-            >
-              <tab.icon className="h-5 w-5 mb-1" />
-              {tab.name}
-            </button>
-          ))}
+          {sideTabs.map(tab => {
+            const firstSub = tab.subtabs[0];
+            const subtabSlug = firstSub
+              ? firstSub.name.toLowerCase().replace(/\s+/g, '-')
+              : '';
+            const href = firstSub
+              ? `/home/${tab.baseUrl}/${subtabSlug}`
+              : `/home/${tab.baseUrl}`;
+
+            return (
+              <Link
+                key={tab.name}
+                href={href}
+                className={cn(
+                  'w-full py-2 px-1 flex flex-col items-center text-xs hover:bg-gray-300 border-l-[3px]',
+                  activeTab === tab.name
+                    ? 'bg-white text-sky-800 font-semibold border-sky-800'
+                    : 'text-black border-transparent'
+                )}
+                title={tab.name}
+              >
+                <tab.icon className="h-5 w-5 mb-1" />
+                {tab.name}
+              </Link>
+            );
+          })}
         </div>
       </div>
 
@@ -87,28 +82,28 @@ export default function Sidebar() {
                 <ul className="space-y-1">
                   {sideTabs
                     .find(tab => tab.name === activeTab)
-                    ?.subtabs.map(subtab => (
-                      <li key={subtab.name}>
-                        <button
-                          onClick={() =>
-                            handleSubtabClick(
-                              sideTabs.find(tab => tab.name === activeTab)!,
-                              subtab.name
-                            )
-                          }
-                          className={cn(
-                            'flex items-center gap-2 w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-300 border-l-[3px]',
-                            activeSubtab.toLowerCase() === subtab.name.toLowerCase()
-                              ? 'bg-white font-medium text-blue-900 border-sky-800'
-                              : 'text-gray-800 border-transparent'
-                          )}
-                          title={subtab.name}
-                        >
-                          <subtab.icon className="h-4 w-4" />
-                          {subtab.name}
-                        </button>
-                      </li>
-                    ))}
+                    ?.subtabs.map(subtab => {
+                      const slug = subtab.name.toLowerCase().replace(/\s+/g, '-');
+                      const href = `/home/${sideTabs.find(t => t.name === activeTab)!.baseUrl}/${slug}`;
+
+                      return (
+                        <li key={subtab.name}>
+                          <Link
+                            href={href}
+                            className={cn(
+                              'flex items-center gap-2 w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-300 border-l-[3px]',
+                              activeSubtab.toLowerCase() === subtab.name.toLowerCase()
+                                ? 'bg-white font-medium text-blue-900 border-sky-800'
+                                : 'text-gray-800 border-transparent'
+                            )}
+                            title={subtab.name}
+                          >
+                            <subtab.icon className="h-4 w-4" />
+                            {subtab.name}
+                          </Link>
+                        </li>
+                      );
+                    })}
                 </ul>
               </>
             )}
