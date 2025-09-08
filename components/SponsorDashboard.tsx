@@ -76,7 +76,7 @@ export default function SponsorDashboard() {
                 <img
                   src={sponsorInfo.logo}
                   alt="Sponsor Logo"
-                  className="h-[120px] w-[120px] rounded-full object-cover border"
+                  className="h-[100px] w-[150px]  object-cover border"
                 />
               )}
               <div>
