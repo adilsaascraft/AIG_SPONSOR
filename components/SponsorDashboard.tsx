@@ -25,7 +25,7 @@ const item: Variants = {
 // ✅ Sponsor Demo Info
 const sponsorInfo = {
   name: "Sun Pharma",
-  tier: "Diamond" as TierName,
+  tier: "Silver" as TierName,
   logo: "/logo.png",
   used: {
     registrations: 45,
