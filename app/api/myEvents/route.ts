@@ -7,73 +7,86 @@ import Sponsor from "@/models/Sponsor";
 
 export async function GET(req: NextRequest) {
   try {
-    // Connect to MongoDB
     await connectDB();
 
-    // Get the current sponsor session
+    //  Get logged-in sponsor session
     const session = await getServerSession(authOptions);
     if (!session || !session.user?.email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    
+   
 
-    // Use aggregation to fetch sponsor's assigned events with all related details
+    //  Fetch sponsor’s assigned events using aggregation (no Event model needed)
     const assignedEvents = await Sponsor.aggregate([
-      { $match: { email: session.user.email } }, // match the sponsor by email
-      { $unwind: "$data" },                       // unwind sponsor's data array
+      {
+        $match: { email: session.user.email }, // Match sponsor by email
+      },
+      {
+        $unwind: "$data", // Each sponsor entry (per event)
+      },
       {
         $lookup: {
-          from: "events",                         // join with events collection
+          from: "events", // Get full event details
           localField: "data.eventId",
           foreignField: "_id",
-          as: "eventDetails",
+          as: "event",
         },
       },
-      { $unwind: "$eventDetails" },
+      { $unwind: "$event" },
       {
         $lookup: {
           from: "organizers",
-          localField: "eventDetails.organizer",
+          localField: "event.organizer",
           foreignField: "_id",
-          as: "eventDetails.organizer",
+          as: "event.organizer",
         },
       },
-      { $unwind: { path: "$eventDetails.organizer", preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: "$event.organizer", preserveNullAndEmptyArrays: true } },
       {
         $lookup: {
           from: "departments",
-          localField: "eventDetails.department",
+          localField: "event.department",
           foreignField: "_id",
-          as: "eventDetails.department",
+          as: "event.department",
         },
       },
-      { $unwind: { path: "$eventDetails.department", preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: "$event.department", preserveNullAndEmptyArrays: true } },
       {
         $lookup: {
           from: "venues",
-          localField: "eventDetails.venueName",
+          localField: "event.venueName",
           foreignField: "_id",
-          as: "eventDetails.venueName",
+          as: "event.venueName",
         },
       },
-      { $unwind: { path: "$eventDetails.venueName", preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: "$event.venueName", preserveNullAndEmptyArrays: true } },
       {
-        $group: {
-          _id: "$_id",
-          events: { $push: "$eventDetails" },
+        $project: {
+          _id: 0,
+          sponsorCompany: "$data.companyName",
+          sponsorCategory: "$data.sponsorCategory",
+          amount: "$data.amount",
+          imageUpload: "$data.imageUpload",
+          website: "$data.website",
+          fullName: "$data.fullName",
+          mobile: "$data.mobile",
+          description: "$data.description",
+          event: 1, // full event details
         },
       },
     ]);
 
-    // If no events found for this sponsor
-    if (!assignedEvents || assignedEvents.length === 0 || assignedEvents[0].events.length === 0) {
+    if (!assignedEvents || assignedEvents.length === 0) {
       return NextResponse.json({ error: "No events found" }, { status: 404 });
     }
 
-    // Return all events assigned to this sponsor
-    return NextResponse.json({ success: true, events: assignedEvents[0].events }, { status: 200 });
-
+    return NextResponse.json({ success: true, events: assignedEvents }, { status: 200 });
   } catch (error: any) {
     console.error("Error fetching sponsor events:", error);
-    return NextResponse.json({ error: "Failed to fetch sponsor events" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to fetch sponsor events" },
+      { status: 500 }
+    );
   }
 }
