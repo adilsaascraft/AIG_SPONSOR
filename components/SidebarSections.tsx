@@ -5,17 +5,29 @@ import {
   LucideIcon,
   FileText,
   Settings,
-} from 'lucide-react'
+  ArrowLeftIcon,
+} from 'lucide-react';
 
 interface SideTab {
-  name: string
-  icon: LucideIcon
-  baseUrl: string
-  subtabs: { name: string; icon: LucideIcon }[]
+  name: string;
+  icon: LucideIcon;
+  baseUrl: string;
+  subtabs: { name: string; icon: LucideIcon }[];
 }
 
 const sideTabs: SideTab[] = [
-  { name: 'Dashboard', icon: Home, baseUrl: 'dashboard', subtabs: [] },
+  {
+    name: 'Home',
+    icon: ArrowLeftIcon,
+    baseUrl: '',
+    subtabs: [],
+  },
+  {
+    name: 'Dashboard',
+    icon: Home,
+    baseUrl: 'dashboard',
+    subtabs: [],
+  },
   {
     name: 'Registration',
     icon: Users,
@@ -23,6 +35,7 @@ const sideTabs: SideTab[] = [
     subtabs: [
       { name: 'Summary', icon: FileText },
       { name: 'Attendee Registrations', icon: Users },
+      { name: 'Add Registrations', icon: Users },
     ],
   },
   {
@@ -31,7 +44,9 @@ const sideTabs: SideTab[] = [
     baseUrl: 'accomodation',
     subtabs: [
       { name: 'Summary', icon: FileText },
-      { name: 'All Registrations', icon: FileText },
+      { name: 'All Accomodations', icon: FileText },
+      { name: 'Add Accomodations', icon: FileText },
+      { name: 'Allotted Hotels', icon: FileText },
     ],
   },
   {
@@ -55,6 +70,6 @@ const sideTabs: SideTab[] = [
       { name: 'All Reports', icon: FileText },
     ],
   },
-]
+];
 
-export default sideTabs
+export default sideTabs;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from "react";
-import RegistrationSummaryCard from '@/components/RegistrationSummaryCard';
+import AccomodationSummaryCard from '@/components/AccomodationSummaryCard';
 import { columns } from "@/components/columns/AccomodationSummaryHeader";
 import { DataTable } from "@/components/DataTable";
 import { summaryData as initialData } from "@/data/accomodation";
@@ -47,21 +47,11 @@ export default function SummaryPage() {
       <div className="p-4">
         <h1 className="text-2xl font-bold">Summary</h1>
 
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-          <DialogContent className="max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{editItem ? "Edit" : "Add"} Accommodation</DialogTitle>
-            </DialogHeader>
+        <AccomodationSummaryCard />
 
-            <AccomodationForm
-              onSave={handleSave}
-              existingAccommodations={data}
-              editingItem={editItem}
-            />
-          </DialogContent>
-        </Dialog>
-
-        <RegistrationSummaryCard />
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-semibold">This Month Accomodations</h2>
+        </div>
 
         <div className="bg-[#F7FAFF] min-h-[100vh] flex-1 rounded-xl md:min-h-min p-6">
           <DataTable columns={columns(onDelete, onEdit)} data={data} />

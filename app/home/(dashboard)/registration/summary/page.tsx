@@ -20,8 +20,12 @@ export default function SummaryPage() {
     <>
       <div className="p-4">
         <h1 className="text-2xl font-bold">Summary</h1>
+
         <RegistrationSummaryCard />
         
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-semibold">This Month Registrations</h2>
+        </div>
         {/* Table */}
         <div className="bg-[#F7FAFF] min-h-[100vh] flex-1 rounded-xl md:min-h-min p-6">
           <DataTable columns={columns(onDelete)} data={data} />

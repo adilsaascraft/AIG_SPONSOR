@@ -1,10 +1,10 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname} from 'next/navigation'; // Import useRouter
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowLeftIcon } from 'lucide-react';
 import sideTabs from '@/components/SidebarSections';
 
 export default function Sidebar() {
@@ -25,6 +25,7 @@ export default function Sidebar() {
     };
   }, [pathname]);
 
+
   return (
     <div className="flex min-h-screen">
       {/* Main Tabs Sidebar */}
@@ -44,7 +45,7 @@ export default function Sidebar() {
                 key={tab.name}
                 href={href}
                 className={cn(
-                  'w-full py-2 px-1 flex flex-col items-center text-xs hover:bg-gray-300 border-l-[3px]',
+                  'w-full py-2 px-1 flex flex-col items-center text-xs hover:bg-white border-l-[3px]',
                   activeTab === tab.name
                     ? 'bg-white text-sky-800 font-semibold border-sky-800'
                     : 'text-black border-transparent'
@@ -76,6 +77,18 @@ export default function Sidebar() {
               {isSubtabCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
             </button>
 
+            {/* Add the Back Button Above the Dashboard */}
+            {activeTab === 'Dashboard' && (
+                          <Link
+              href="/home"
+              className="absolute left-0 top-4 px-2 py-1 text-xs text-white bg-white hover:bg-white rounded-lg flex items-center gap-1"
+              title="Back to Home"
+            >
+              <ArrowLeftIcon className="h-4 w-4" />
+              Back
+            </Link>
+            )}
+
             {!isSubtabCollapsed && (
               <>
                 <h2 className="text-sm font-semibold text-sky-900 mb-2">{activeTab}</h2>
@@ -91,7 +104,7 @@ export default function Sidebar() {
                           <Link
                             href={href}
                             className={cn(
-                              'flex items-center gap-2 w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-300 border-l-[3px]',
+                              'flex items-center gap-2 w-full text-left px-3 py-2 rounded text-sm hover:bg-white border-l-[3px]',
                               activeSubtab.toLowerCase() === subtab.name.toLowerCase()
                                 ? 'bg-white font-medium text-blue-900 border-sky-800'
                                 : 'text-gray-800 border-transparent'

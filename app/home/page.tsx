@@ -1,5 +1,133 @@
-import { redirect } from 'next/navigation'
+// app/(dashboard)/events/page.tsx
+"use client"
 
-export default function Home() {
-  redirect('/home/dashboard')
+import EventsPageClient from "@/components/clients/EventsPageClient"
+import { EventType } from "@/types/event"
+
+export default function EventsPage() {
+  // ✅ Dummy event data matching EventType
+  const events: EventType[] = [
+    {
+      _id: "1",
+      eventName: "Tech Innovators Summit 2025",
+      shortName: "TIS25",
+      eventImage: "https://res.cloudinary.com/dymanaa1j/image/upload/v1760193692/demo_ermqk0.jpg",
+      eventCode: "EVT001",
+      regNum: "REG1001",
+      organizer: {
+        _id: "ORG001",
+        organizerName: "TechWorld Inc.",
+        contactPersonName: "Alice Johnson",
+        contactPersonMobile: "+1 202-555-0135",
+        contactPersonEmail: "alice@techworld.com",
+        status: "active",
+        createdAt: "2025-01-10T10:00:00Z",
+        updatedAt: "2025-01-10T10:00:00Z",
+      },
+      department: {
+        _id: "DEP001",
+        departmentName: "Innovation Department",
+        contactPersonName: "Robert Green",
+        contactPersonMobile: "+1 202-555-0142",
+        contactPersonEmail: "robert@techworld.com",
+        status: "active",
+        createdAt: "2025-01-12T09:00:00Z",
+        updatedAt: "2025-01-12T09:00:00Z",
+      },
+      venueName: {
+        _id: "VEN001",
+        venueName: "Grand Hyatt",
+        venueAddress: "New York, USA",
+        venueImage: "https://res.cloudinary.com/demo/image/upload/v1690812345/venue1.jpg",
+        country: "USA",
+        state: "New York",
+        city: "New York City",
+        status: "available",
+        distanceFromAirport: "25 km",
+        distanceFromRailwayStation: "10 km",
+        nearestMetroStation: "Times Square",
+        createdAt: "2025-01-05T08:00:00Z",
+        updatedAt: "2025-01-05T08:00:00Z",
+      },
+      startDate: "2025-10-10",
+      endDate: "2025-11-24",
+      startTime: "09:00",
+      endTime: "18:00",
+      timeZone: "GMT-5",
+      country: "USA",
+      state: "New York",
+      city: "New York City",
+      eventType: "Conference",
+      registrationType: "Online",
+      currencyType: "USD",
+      eventCategory: "Technology",
+      isEventApp: true,
+      dynamicStatus: "Running", // ✅ Using Published status
+      createdAt: "2025-01-01T00:00:00Z",
+      updatedAt: "2025-01-01T00:00:00Z",
+    },
+
+
+    {
+      _id: "2",
+      eventName: "Global Marketing Forum",
+      shortName: "GMF25",
+      eventImage: "https://res.cloudinary.com/dymanaa1j/image/upload/v1760194044/SS_huxdsb.webp",
+      eventCode: "EVT002",
+      regNum: "REG1002",
+      organizer: {
+        _id: "ORG002",
+        organizerName: "MarketPro Global",
+        contactPersonName: "James Lee",
+        contactPersonMobile: "+971 55 123 4567",
+        contactPersonEmail: "james@marketpro.com",
+        status: "active",
+        createdAt: "2025-02-01T10:00:00Z",
+        updatedAt: "2025-02-01T10:00:00Z",
+      },
+      department: {
+        _id: "DEP002",
+        departmentName: "Marketing & Strategy",
+        contactPersonName: "Sophia Chen",
+        contactPersonMobile: "+971 55 876 4321",
+        contactPersonEmail: "sophia@marketpro.com",
+        status: "active",
+        createdAt: "2025-02-02T09:00:00Z",
+        updatedAt: "2025-02-02T09:00:00Z",
+      },
+      venueName: {
+        _id: "VEN002",
+        venueName: "Dubai World Trade Center",
+        venueAddress: "Sheikh Zayed Road, Dubai, UAE",
+        venueImage: "https://res.cloudinary.com/demo/image/upload/v1690812345/venue2.jpg",
+        country: "UAE",
+        state: "Dubai",
+        city: "Dubai",
+        status: "available",
+        distanceFromAirport: "12 km",
+        distanceFromRailwayStation: "N/A",
+        nearestMetroStation: "World Trade Center",
+        createdAt: "2025-02-03T08:00:00Z",
+        updatedAt: "2025-02-03T08:00:00Z",
+      },
+      startDate: "2025-12-01",
+      endDate: "2025-12-03",
+      startTime: "10:00",
+      endTime: "17:00",
+      timeZone: "GMT+4",
+      country: "UAE",
+      state: "Dubai",
+      city: "Dubai",
+      eventType: "Forum",
+      registrationType: "Offline",
+      currencyType: "AED",
+      eventCategory: "Marketing",
+      isEventApp: false,
+      dynamicStatus: "Published", // ✅ Using Published status
+      createdAt: "2025-02-01T00:00:00Z",
+      updatedAt: "2025-02-01T00:00:00Z",
+    },
+  ]
+
+  return <EventsPageClient initialEvents={events} />
 }

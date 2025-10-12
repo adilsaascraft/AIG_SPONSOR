@@ -1,21 +1,14 @@
 'use client';
 
 import { useState } from "react";
+import Link from 'next/link'; // ✅ Use Link from next/link
 import { Button } from "@/components/ui/button";
 import { columns } from "@/components/columns/AccomodationSummaryHeader";
 import { DataTable } from "@/components/DataTable";
 import { summaryData as initialData } from "@/data/accomodation";
 import { AccomodationSummaryHeader } from "@/components/columns/AccomodationSummaryHeader";
-import AccomodationForm from "@/components/forms/AccomodationForm";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-
-export default function AllRegistrationPage() {
+export default function AllAccomodationPage() {
   const [data, setData] = useState<AccomodationSummaryHeader[]>(initialData);
   const [isOpen, setIsOpen] = useState(false);
   const [editItem, setEditItem] = useState<AccomodationSummaryHeader | null>(null);
@@ -26,12 +19,10 @@ export default function AllRegistrationPage() {
 
   const handleSave = (newEntry: AccomodationSummaryHeader) => {
     if (editItem) {
-      // Edit mode
       setData((prev) =>
         prev.map((item) => (item.id === newEntry.id ? newEntry : item))
       );
     } else {
-      // Add mode
       setData((prev) => [...prev, newEntry]);
     }
 
@@ -47,35 +38,15 @@ export default function AllRegistrationPage() {
   return (
     <div className="p-4">
       <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold">All Registrations</h1>
+        <h1 className="text-2xl font-bold">All Accommodations</h1>
 
-        <Button
-          className="bg-sky-800 hover:bg-sky-900 text-white"
-          onClick={() => {
-            setEditItem(null);
-            setIsOpen(true);
-          }}
-        >
-          + Add Accommodation
-        </Button>
+        {/* ✅ Wrap Button with Link */}
+        <Link href="/home/accomodation/add-accomodations" passHref>
+          <Button className="bg-sky-800 hover:bg-sky-900 text-white">
+            + Add Accommodation
+          </Button>
+        </Link>
       </div>
-
-      {/* Dialog */}
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {editItem ? "Edit Accommodation" : "Add Accommodation"}
-            </DialogTitle>
-          </DialogHeader>
-
-          <AccomodationForm
-            onSave={handleSave}
-            existingAccommodations={data}
-            editingItem={editItem}
-          />
-        </DialogContent>
-      </Dialog>
 
       <div className="bg-[#F7FAFF] min-h-[100vh] flex-1 rounded-xl md:min-h-min p-6">
         <DataTable columns={columns(onDelete, onEdit)} data={data} />

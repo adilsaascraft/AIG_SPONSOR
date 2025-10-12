@@ -1,104 +1,161 @@
-'use client';
+'use client'
 
-import Image from 'next/image';
-import Link from 'next/link';
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import Image from 'next/image'
+import { api } from '@/lib/api'
+import { HelpCircle, Megaphone, Mail, Phone } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import clsx from 'clsx'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog'
+import { mutate as globalMutate } from 'swr'
 
-type EventType = {
-  title: string;
-  status: string;
-  dates: string;
-};
-
-const getStatusClass = (status: string) => {
-  switch (status.toLowerCase()) {
-    case 'draft':
-      return 'bg-gray-100 text-gray-400';
-    case 'running':
-      return 'bg-green-100 text-green-700';
-    case 'past':
-      return 'bg-blue-100 text-blue-700';
-    case 'cancelled':
-      return 'bg-yellow-100 text-yellow-700';
-    case 'trash':
-      return 'bg-red-100 text-red-700';
-    default:
-      return 'bg-gray-100 text-gray-500';
-  }
-};
+// ✅ import the new toggle
+import ModeToggle from '@/components/ModeToggle'
 
 export default function DashboardNavbar() {
-  const [event, setEvent] = useState<EventType | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const router = useRouter()
+  const dropdownRef = useRef<HTMLDivElement | null>(null)
+  const pathname = usePathname()
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const stored = localStorage.getItem('selectedEvent');
-    if (stored) {
-      try {
-        setEvent(JSON.parse(stored));
-      } catch (e) {
-        console.error('Error parsing event data', e);
-      }
-    }
-
-    const token = localStorage.getItem('token');
-    setIsLoggedIn(!!token);
-  }, []);
+    const token = localStorage.getItem('token')
+    setIsLoggedIn(!!token)
+  }, [])
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('selectedEvent');
-    setIsLoggedIn(false);
-    router.push('/login');
-  };
+  setLoading(true)
+  try {
+    localStorage.removeItem("token")
+    localStorage.removeItem("selectedEvent")
+    globalMutate(() => true, undefined, { revalidate: false }) // Remove if not using SWR cache
+    setIsLoggedIn(false)
+    setLogoutDialogOpen(false)
+    router.push("/login")
+  } catch (err: any) {
+    console.error("Logout error:", err.message)
+    alert("Logout failed")
+  } finally {
+    setLoading(false)
+  }
+}
+
+
+  const isActive = (path: string) => pathname === path
 
   return (
-    <header className="text-white bg-gradient-to-r from-[#0A0E80] via-[#0E3C96] to-[#0a3b85] shadow-md sticky top-0 z-50">
-      <div className="flex items-center justify-between h-[70px] px-6">
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center pr-6">
-            <Link href="/home">
-              <Image
-                src="https://res.cloudinary.com/dr5kn8993/image/upload/v1751885240/AIG_Event_Software/logo/aig-logo_lfgjea.png"
-                alt="AIG Hospitals Logo"
-                width={100}
-                height={50}
-                className="cursor-pointer"
-              />
-            </Link>
-          </div>
+<header
+  className="
+    text-white
+    bg-gradient-to-r
+    from-[#0A0E80] via-[#0E3C96] to-[#75a8f2]
+    dark:from-[#1a1a1a] dark:via-[#222] dark:to-[#444]
+    shadow-md
+    sticky top-0 z-50
+  "
+>
+      <div className="max-w-full flex items-center justify-between h-16 px-4 md:px-[30px]">
+        {/* Left: Logo */}
+        <div className="flex items-center">
+          <button onClick={() => router.push('/home')}>
+            <Image
+              src="https://res.cloudinary.com/dr5kn8993/image/upload/v1751885240/AIG_Event_Software/logo/aig-logo_lfgjea.png"
+              alt="AIG Hospitals Logo"
+              width={100}
+              height={50}
+              className="cursor-pointer"
+            />
+          </button>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-medium">{event?.title || 'AIG IBD Summit 2025'}</h2>
-              <span className={`text-xs px-2 py-1 rounded-full font-semibold ${getStatusClass(event?.status || '')}`}>
-                {event?.status?.toUpperCase() || 'Live'}
-              </span>
-            </div>
-            <p className="text-sm text-white">{event?.dates || 'Sat Aug 02, 2025 | 08 PM (IST)'}</p>
-          </div>
+          <nav className="hidden md:flex space-x-6 ml-[100px]">
+            <button
+              onClick={() => router.push('/home')}
+              className={clsx(
+                'font-medium relative pb-1',
+                isActive('/home') &&
+                  'after:absolute after:w-full after:h-0.5 after:left-0 after:bottom-0 after:bg-white'
+              )}
+            >
+              Home
+            </button>
+            <button
+              onClick={() => router.push('/settings')}
+              className={clsx(
+                'font-medium relative pb-1',
+                isActive('/settings') &&
+                  'after:absolute after:w-full after:h-0.5 after:left-0 after:bottom-0 after:bg-white'
+              )}
+            >
+              Settings
+            </button>
+          </nav>
         </div>
 
-        <div className="flex items-center space-x-4">
-          <Image
-            src="https://res.cloudinary.com/dr5kn8993/image/upload/v1750585099/AIG_Event_Software/icons/profile_zog8po.png"
-            alt="Profile"
-            width={32}
-            height={32}
-            className="rounded-full"
-          />
-          {isLoggedIn && (
-            <button
-              onClick={handleLogout}
-              className="text-white border border-white text-sm px-4 py-1 rounded-lg font-semibold hover:bg-white hover:text-sky-800 transition"
-            >
-              Logout
-            </button>
-          )}
+        {/* Right: Icons */}
+        <div className="flex items-center space-x-4 relative" ref={dropdownRef}>
+
+          {/* ✅ Dark / Light toggle */}
+          <ModeToggle />
+
+          <HoverCard>
+            <HoverCardTrigger>
+              <HelpCircle size={20} className="cursor-pointer" />
+            </HoverCardTrigger>
+            <HoverCardContent className="text-sm p-4 w-72 rounded-md shadow-lg border border-gray-200 bg-white dark:bg-gray-800 space-y-3">
+              <div className="font-semibold text-gray-800 dark:text-gray-100">Need Help?</div>
+              <div className="text-gray-600 dark:text-gray-300 text-sm">
+                If you&apos;re facing any issues or need assistance, feel free to reach out:
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Mail size={16} className="text-blue-600" />
+                  <a href="mailto:support@saascraft.studio" className="text-blue-600 hover:underline text-sm">
+                    support@saascraft.studio
+                  </a>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone size={16} className="text-blue-600" />
+                  <a href="tel:+917331131070" className="text-blue-600 hover:underline text-sm">
+                    +91 73311 31070
+                  </a>
+                </div>
+              </div>
+            </HoverCardContent>
+          </HoverCard>
+
+          <Megaphone size={25} className="cursor-pointer" />
+
+          <div className="relative">
+            {isLoggedIn && (
+              <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+                <AlertDialogTrigger asChild>
+                  <button className="text-white border border-white text-sm px-4 py-1 rounded-lg font-semibold hover:bg-white hover:text-sky-800 transition">
+                    Logout
+                  </button>
+                </AlertDialogTrigger>
+
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Confirm Logout</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Are you sure you want to logout? This will end your session.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleLogout} disabled={loading} className="bg-sky-800 hover:bg-sky-900">
+                      {loading ? "Logging out..." : "Confirm"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+          </div>
         </div>
       </div>
     </header>
-  );
+  )
 }
