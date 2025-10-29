@@ -1,22 +1,34 @@
 'use client';
 
-import { usePathname} from 'next/navigation'; // Import useRouter
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight, ArrowLeftIcon } from 'lucide-react';
 import sideTabs from '@/components/SidebarSections';
 
-export default function Sidebar() {
+interface SidebarProps {
+  eventId?: string;
+}
+
+export default function Sidebar({ eventId }: SidebarProps) {
   const pathname = usePathname();
   const [isSubtabCollapsed, setIsSubtabCollapsed] = useState(false);
 
-  const { activeTab, activeSubtab } = useMemo(() => {
-    const pathParts = pathname.split('/'); // ['', 'home', 'registration', 'summary']
-    const routeSegment = pathParts[2]; // 'registration'
-    const subtabSlug = pathParts[3]; // 'summary'
+  // ✅ Extract eventId dynamically if not passed via props
+  const resolvedEventId = useMemo(() => {
+    if (eventId) return eventId;
+    const parts = pathname.split('/');
+    const index = parts.findIndex((p) => p === 'events');
+    return index !== -1 ? parts[index + 1] : '';
+  }, [pathname, eventId]);
 
-    const currentTab = sideTabs.find(tab => tab.baseUrl === routeSegment);
+  const { activeTab, activeSubtab } = useMemo(() => {
+    const parts = pathname.split('/');
+    const routeSegment = parts[3]; // e.g., "registration"
+    const subtabSlug = parts[4]; // e.g., "summary"
+
+    const currentTab = sideTabs.find((tab) => tab.baseUrl === routeSegment);
     const subtabName = subtabSlug?.replace(/-/g, ' ') ?? '';
 
     return {
@@ -25,44 +37,63 @@ export default function Sidebar() {
     };
   }, [pathname]);
 
-
   return (
     <div className="flex min-h-screen">
       {/* Main Tabs Sidebar */}
-      <div className="w-[105px] bg-blue-100 border-r border-gray-300">
-        <div className="flex flex-col items-center py-4 space-y-3">
-          {sideTabs.map(tab => {
-            const firstSub = tab.subtabs[0];
-            const subtabSlug = firstSub
-              ? firstSub.name.toLowerCase().replace(/\s+/g, '-')
-              : '';
-            const href = firstSub
-              ? `/home/${tab.baseUrl}/${subtabSlug}`
-              : `/home/${tab.baseUrl}`;
+      <div className="w-[105px] bg-blue-100 border-r border-gray-300 relative">
+        {/* ✅ Stylish Home Button with Icon Above Text */}
+<div className="flex justify-center pt-2">
+  <Link
+    href="/events"
+    className="flex flex-col items-center text-black text-xs hover:text-sky-800 w-full px-1 py-2 flex flex-col items-center text-xs hover:bg-white border-l-[3px]"
+    title="Back to Events"
+  >
+    <ArrowLeftIcon className="h-4 w-4 mb-1" />
+    <span>Home</span>
+  </Link>
+</div>
 
-            return (
-              <Link
-                key={tab.name}
-                href={href}
-                className={cn(
-                  'w-full py-2 px-1 flex flex-col items-center text-xs hover:bg-white border-l-[3px]',
-                  activeTab === tab.name
-                    ? 'bg-white text-sky-800 font-semibold border-sky-800'
-                    : 'text-black border-transparent'
-                )}
-                title={tab.name}
-              >
-                <tab.icon className="h-5 w-5 mb-1" />
-                {tab.name}
-              </Link>
-            );
-          })}
+
+        {/* ✅ Sidebar Tabs (Home removed) */}
+        <div className="flex flex-col items-center py-4 space-y-3">
+          {sideTabs
+            .filter((tab) => tab.name.toLowerCase() !== 'home') // ← Remove Home tab entirely
+            .map((tab) => {
+              const firstSub = tab.subtabs[0];
+              const subtabSlug = firstSub
+                ? firstSub.name.toLowerCase().replace(/\s+/g, '-')
+                : '';
+
+              const href =
+                resolvedEventId && firstSub
+                  ? `/events/${resolvedEventId}/${tab.baseUrl}/${subtabSlug}`
+                  : resolvedEventId
+                  ? `/events/${resolvedEventId}/${tab.baseUrl}`
+                  : '/events';
+
+              return (
+                <Link
+                  key={tab.name}
+                  href={href}
+                  className={cn(
+                    'w-full py-2 px-1 flex flex-col items-center text-xs hover:bg-white border-l-[3px]',
+                    activeTab === tab.name
+                      ? 'bg-white text-sky-800 font-semibold border-sky-800'
+                      : 'text-black border-transparent'
+                  )}
+                  title={tab.name}
+                >
+                  <tab.icon className="h-5 w-5 mb-1" />
+                  {tab.name}
+                </Link>
+              );
+            })}
         </div>
       </div>
 
       {/* Subtabs Sidebar */}
       {activeTab &&
-        (sideTabs.find(tab => tab.name === activeTab)?.subtabs.length ?? 0) > 0 && (
+        (sideTabs.find((tab) => tab.name === activeTab)?.subtabs.length ?? 0) > 0 && (
           <div
             className={cn(
               'relative transition-all duration-300 bg-blue-100 border-0 border-gray-100',
@@ -77,27 +108,18 @@ export default function Sidebar() {
               {isSubtabCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
             </button>
 
-            {/* Add the Back Button Above the Dashboard */}
-            {activeTab === 'Dashboard' && (
-                          <Link
-              href="/home"
-              className="absolute left-0 top-4 px-2 py-1 text-xs text-white bg-white hover:bg-white rounded-lg flex items-center gap-1"
-              title="Back to Home"
-            >
-              <ArrowLeftIcon className="h-4 w-4" />
-              Back
-            </Link>
-            )}
-
             {!isSubtabCollapsed && (
               <>
                 <h2 className="text-sm font-semibold text-sky-900 mb-2">{activeTab}</h2>
                 <ul className="space-y-1">
                   {sideTabs
-                    .find(tab => tab.name === activeTab)
-                    ?.subtabs.map(subtab => {
+                    .find((tab) => tab.name === activeTab)
+                    ?.subtabs.map((subtab) => {
                       const slug = subtab.name.toLowerCase().replace(/\s+/g, '-');
-                      const href = `/home/${sideTabs.find(t => t.name === activeTab)!.baseUrl}/${slug}`;
+                      const href =
+                        resolvedEventId
+                          ? `/events/${resolvedEventId}/${sideTabs.find((t) => t.name === activeTab)!.baseUrl}/${slug}`
+                          : '/events';
 
                       return (
                         <li key={subtab.name}>

@@ -56,7 +56,7 @@ export type EventType = {
   currencyType: string
   eventCategory: string
   isEventApp: boolean
-  dynamicStatus: string   // ✅ take status directly from API
+  dynamicStatus: string
   createdAt: string
   updatedAt: string
 }

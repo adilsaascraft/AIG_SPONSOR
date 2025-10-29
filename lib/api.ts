@@ -3,7 +3,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 // Refresh token function
 async function refreshAccessToken() {
   try {
-    const res = await fetch(`${BASE_URL}/api/admin/refresh-token`, {
+    const res = await fetch(`${BASE_URL}/api/sponsors/refresh-token`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include", // send refreshToken cookie
@@ -37,7 +37,7 @@ export async function api(endpoint: string, options: RequestInit = {}) {
   }
 
   const makeRequest = async () =>
-    fetch(`${BASE_URL}/api/admin${endpoint}`, {
+    fetch(`${BASE_URL}/api/sponsors${endpoint}`, {
       headers: {
         "Content-Type": "application/json",
         ...(options.headers || {}),

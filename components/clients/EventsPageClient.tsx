@@ -3,38 +3,49 @@
 import { useState } from "react";
 import Image from "next/image";
 import { FaSearch } from "react-icons/fa";
-import useSWR, { mutate } from "swr";
+import useSWR from "swr";
 import EventCardSkeleton from "@/components/EventCardSkeleton";
 import EventCard from "@/components/EventCard";
 import { EventType } from "@/types/event";
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+import { fetcher } from "@/lib/fetcher";
 
 // --- Tabs ---
-const tabs = ["Running", "Published", "Past","All"];
+const tabs = ["Running", "Live", "Past", "All"];
+
+type ApiResponse = {
+  success: boolean;
+  message: string;
+  data: EventType | null; // ✅ single event object, not array
+};
 
 export default function EventsPageClient({
   initialEvents,
 }: {
-  initialEvents: EventType[];
+  initialEvents?: EventType[]; // optional in case no SSR data
 }) {
-  const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/events`;
+  const API_URL =
+    "https://aig-hospital-event.onrender.com/api/sponsors/my-event";
+
   const [search, setSearch] = useState("");
-  const [activeTab, setActiveTab] = useState("Running");
+  const [activeTab, setActiveTab] = useState("Live");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  // ✅ Fetch events with SWR
-  const { data, isLoading } = useSWR(API_URL, fetcher, {
-    fallbackData: initialEvents,
+  // ✅ Fetch event with SWR
+  const { data, isLoading } = useSWR<ApiResponse, any>(API_URL, fetcher, {
+    fallbackData: {
+      success: true,
+      message: "Fallback event data",
+      data: initialEvents && initialEvents.length > 0 ? initialEvents[0] : null,
+    },
+    
   });
 
-  // Ensure events is always an array
-  const events: EventType[] = Array.isArray(data?.data)
-    ? data.data
-    : Array.isArray(data)
-    ? data
-    : [];
+
+  // ✅ Normalize the API shape: always return an array of events
+  const event = data?.data ?? null;
+  const events: EventType[] = event ? [event] : [];
+
 
   // --- Filtering ---
   const filteredByTab =
@@ -53,105 +64,103 @@ export default function EventsPageClient({
   );
   const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
 
- 
-
   return (
     <>
-     {/* Header */}
+      {/* Header */}
       <div className="flex justify-center items-center bg-sky-100 space-x-2 p-4 mb-4">
-  <h1 className="text-2xl font-bold">Welcome to your dashboard, Mr. Mintu Nath!</h1>
-</div>
-    <div className="p-4 bg-background text-foreground">
-
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-bold">Your Events</h2>
+        <h1 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold">
+          Welcome to your dashboard,{" "}
+          <span className="text-sky-800 hover:text-sky-900">User!</span>
+        </h1>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-6 mb-4 text-sm text-gray-600 border-b border-gray-200">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => {
-              setActiveTab(tab);
-              setCurrentPage(1);
-            }}
-            className={`pb-2 border-b-2 transition-colors duration-200 cursor-pointer ${
-              tab === activeTab
-                ? "border-[#035D8A] text-[#035D8A] font-semibold"
-                : "border-transparent dark:hover:text-foreground hover:text-black"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      {/* Search */}
-      <div className="relative w-[300px] mb-4">
-        <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-        <input
-          type="text"
-          placeholder="Search events..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-100 transition-colors duration-200"
-        />
-      </div>
-
-      {/* Events / Skeleton */}
-      {isLoading ? (
-        <div className="flex flex-col gap-4">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <EventCardSkeleton key={i} />
-          ))}
+      <div className="p-4 bg-background text-foreground">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-2xl font-bold">Your Events</h2>
         </div>
-      ) : filteredEvents.length > 0 ? (
-        <div className="flex flex-col gap-4">
-          {paginatedEvents.map((event) => (
-            <EventCard
-              key={event._id}
-              event={event}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="flex items-center justify-center min-h-[30vh] w-full border border-gray-300 p-4 rounded">
-          <div className="text-center">
-            <Image
-              src="https://res.cloudinary.com/dr5kn8993/image/upload/v1752307409/AIG_Event_Software/icons/not-found.png"
-              alt="Not Found Icon"
-              width={150}
-              height={150}
-              className="mx-auto mb-4"
-            />
-            <h3 className="text-xl font-semibold mb-2">No Results Found</h3>
-            <p className="text-base text-gray-600">
-              We could not find anything matching your search criteria.
-            </p>
-          </div>
-        </div>
-      )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex justify-center mt-6 space-x-2">
-          {Array.from({ length: totalPages }, (_, i) => (
+        {/* Tabs */}
+        <div className="flex gap-6 mb-4 text-sm text-gray-600 border-b border-gray-200">
+          {tabs.map((tab) => (
             <button
-              key={i + 1}
-              onClick={() => setCurrentPage(i + 1)}
-              className={`px-3 py-1 border rounded transition-colors duration-200 ${
-                currentPage === i + 1
-                  ? "bg-[#035D8A] text-white"
-                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+              key={tab}
+              onClick={() => {
+                setActiveTab(tab);
+                setCurrentPage(1);
+              }}
+              className={`pb-2 border-b-2 transition-colors duration-200 cursor-pointer ${
+                tab === activeTab
+                  ? "border-[#035D8A] text-[#035D8A] font-semibold"
+                  : "border-transparent dark:hover:text-foreground hover:text-black"
               }`}
             >
-              {i + 1}
+              {tab}
             </button>
           ))}
         </div>
-      )}
-    </div>
+
+        {/* Search */}
+        <div className="relative w-[300px] mb-4">
+          <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search events..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-100 transition-colors duration-200"
+          />
+        </div>
+
+        {/* Events / Skeleton */}
+        {isLoading ? (
+          <div className="flex flex-col gap-4">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <EventCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : filteredEvents.length > 0 ? (
+          <div className="flex flex-col gap-4">
+            {paginatedEvents.map((event) => (
+              <EventCard key={event._id} event={event} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex items-center justify-center min-h-[30vh] w-full border border-gray-300 p-4 rounded">
+            <div className="text-center">
+              <Image
+                src="https://res.cloudinary.com/dr5kn8993/image/upload/v1752307409/AIG_Event_Software/icons/not-found.png"
+                alt="Not Found Icon"
+                width={150}
+                height={150}
+                className="mx-auto mb-4"
+              />
+              <h3 className="text-xl font-semibold mb-2">No Results Found</h3>
+              <p className="text-base text-gray-600">
+                We could not find anything matching your search criteria.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex justify-center mt-6 space-x-2">
+            {Array.from({ length: totalPages }, (_, i) => (
+              <button
+                key={i + 1}
+                onClick={() => setCurrentPage(i + 1)}
+                className={`px-3 py-1 border rounded transition-colors duration-200 ${
+                  currentPage === i + 1
+                    ? "bg-[#035D8A] text-white"
+                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                }`}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </>
   );
 }

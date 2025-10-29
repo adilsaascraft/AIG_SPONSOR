@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { api } from '@/lib/api'
 
 const forgotPasswordSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
@@ -14,19 +15,13 @@ const forgotPasswordSchema = z.object({
 
 type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>
 
-const registeredEmails = ['sponsor@aig.com'] // Dummy registered emails
-
 export default function ForgotPasswordPage() {
   const router = useRouter()
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ForgotPasswordFormData>({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema),
   })
 
@@ -35,22 +30,29 @@ export default function ForgotPasswordPage() {
     setSuccess('')
     setIsLoading(true)
 
-    await new Promise((res) => setTimeout(res, 5000)) // Simulate API
+    try {
+      const json = await api('/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: data.email }),
+      })
 
-    if (!registeredEmails.includes(data.email)) {
-      setError('This email is not registered.')
-    } else {
-      setSuccess('Password reset link sent to your email.')
-      setTimeout(() => router.push('/login'), 10000)
+      setSuccess(json.message || 'Password reset link sent to your email.')
+      reset() // clear form
+
+      // optional redirect
+      setTimeout(() => router.push('/login'), 5000)
+    } catch (err: any) {
+      setError(err.message || 'Failed to send reset link.')
+    } finally {
+      setIsLoading(false)
     }
-
-    setIsLoading(false)
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-linear-to-r from-[#75A8F2] to-white px-4">
       <div className="bg-white p-8 rounded-xl shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-semibold mb-6 text-center">
+        <h2 className="text-2xl font-semibold mb-6 text-center text-black">
           Forgot Password
         </h2>
 
@@ -60,7 +62,7 @@ export default function ForgotPasswordPage() {
             <Label htmlFor="email">Email</Label>
             <Input
               type="email"
-              className="w-full bg-white"
+              className="w-full  text-black !bg-gray-100"
               placeholder="enter your email id"
               {...register('email')}
             />

@@ -14,9 +14,9 @@ export default function NotFoundPage() {
       className="flex flex-col items-center justify-center min-h-screen bg-white p-6 text-center"
     >
       {/* Image */}
-      <div className="w-full h-[60vh] relative mb-8">
+      <div className="w-[350px] h-[60vh] relative mb-8">
         <Image
-          src="/sun.jpg" // 🖼️ Replace with your actual image
+          src="https://res.cloudinary.com/dymanaa1j/image/upload/v1757228277/not-found-image_uxn2ig.png"
           alt="404 Not Found"
           fill
           className="object-fit"
@@ -32,23 +32,23 @@ export default function NotFoundPage() {
 
       {/* Links to Important Pages */}
       <div className="flex flex-wrap justify-center gap-4 mb-6">
-        <Link href="/home/registration/summary">
-          <Button variant="default">🏠 Registrations</Button>
+        <Link href="/events">
+          <Button className="bg-background text-foreground">📅 Events</Button>
         </Link>
-        <Link href="/home/accomodation/summary">
-          <Button variant="outline">📅 Accommodations</Button>
+        <Link href="/hotel-details">
+          <Button className="bg-background text-foreground">🏨 Hotel</Button>
         </Link>
-        <Link href="/home/travel/summary">
-          <Button variant="outline">📞 Travel</Button>
+        <Link href="/venues">
+          <Button className="bg-background text-foreground">🏢 Venues</Button>
         </Link>
-        <Link href="/home/reports/summary">
-          <Button variant="outline">ℹ️ Reports</Button>
+        <Link href="/announcements">
+          <Button className="bg-background text-foreground">🔕 Announcements</Button>
         </Link>
       </div>
 
       {/* Back Button */}
-      <Link href="/home/dashboard">
-        <Button variant="secondary">← Go back to Dashboard</Button>
+      <Link href="/home">
+        <Button variant="secondary">← Go back to Home Page</Button>
       </Link>
     </motion.div>
   )
