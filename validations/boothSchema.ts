@@ -1,4 +1,3 @@
-import { stallType } from '@/lib/constants';
 import { z } from 'zod';
 
 export const OrganizerFormSchema = z.object({

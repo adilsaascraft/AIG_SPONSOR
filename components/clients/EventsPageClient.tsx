@@ -15,13 +15,16 @@ const tabs = ["Running", "Live", "Past", "All"];
 type ApiResponse = {
   success: boolean;
   message: string;
-  data: EventType | null; // ✅ single event object, not array
+  event: EventType | null; // ✅ matches your API response
+  sponsor: { sponsorName: string };
 };
 
 export default function EventsPageClient({
   initialEvents,
+  initialSponsor,
 }: {
-  initialEvents?: EventType[]; // optional in case no SSR data
+  initialEvents?: EventType[];
+  initialSponsor?: { sponsorName: string };
 }) {
   const API_URL =
     "https://aig-hospital-event.onrender.com/api/sponsors/my-event";
@@ -31,21 +34,21 @@ export default function EventsPageClient({
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  // ✅ Fetch event with SWR
-  const { data, isLoading } = useSWR<ApiResponse, any>(API_URL, fetcher, {
+  // ✅ Fetch event + sponsor using SWR
+  const { data, isLoading } = useSWR<ApiResponse>(API_URL, fetcher, {
     fallbackData: {
       success: true,
       message: "Fallback event data",
-      data: initialEvents && initialEvents.length > 0 ? initialEvents[0] : null,
+      event:
+        initialEvents && initialEvents.length > 0 ? initialEvents[0] : null,
+      sponsor: initialSponsor ?? { sponsorName: "User" },
     },
-    
   });
 
-
-  // ✅ Normalize the API shape: always return an array of events
-  const event = data?.data ?? null;
+  // ✅ Normalize the API response
+  const event = data?.event ?? null;
   const events: EventType[] = event ? [event] : [];
-
+  const sponsorName = data?.sponsor?.sponsorName || "User";
 
   // --- Filtering ---
   const filteredByTab =
@@ -70,7 +73,7 @@ export default function EventsPageClient({
       <div className="flex justify-center items-center bg-sky-100 space-x-2 p-4 mb-4">
         <h1 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold">
           Welcome to your dashboard,{" "}
-          <span className="text-sky-800 hover:text-sky-900">User!</span>
+          <span className="text-sky-800 hover:text-sky-900">{sponsorName}</span>
         </h1>
       </div>
 

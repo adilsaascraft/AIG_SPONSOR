@@ -1,4 +1,5 @@
 'use client'
+
 import Image from 'next/image'
 import { JSX } from 'react'
 import { useRouter } from 'next/navigation'
@@ -14,6 +15,7 @@ import {
   Layers,
   Users,
   Building2,
+  Hash,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -23,6 +25,7 @@ type EventType = {
   _id: string
   eventName: string
   eventImage: string
+  eventCode?: string
   dynamicStatus: string
   startDate: string
   startTime: string
@@ -35,6 +38,7 @@ type EventType = {
   eventCategory: string
   venueName: {
     venueName: string
+    venueAddress?: string
   }
   organizer: {
     organizerName: string
@@ -51,10 +55,13 @@ type EventCardProps = {
 export default function EventCard({ event }: EventCardProps) {
   const router = useRouter()
 
-   // Map status to color & icon
-  const statusMap: Record<string, { color: string; icon: JSX.Element; label?: string }> = {
+  // --- Status styles ---
+  const statusMap: Record<
+    string,
+    { color: string; icon: JSX.Element; label?: string }
+  > = {
     Live: {
-      color: "bg-green-100 text-green-700",
+      color: 'bg-green-100 text-green-700',
       icon: <Check className="h-5 w-5 mr-1" />,
     },
     Running: {
@@ -64,7 +71,7 @@ export default function EventCard({ event }: EventCardProps) {
     Past: {
       color: 'bg-orange-100 text-orange-700',
       icon: <History className="h-5 w-5 mr-1" />,
-      label: 'Completed', // display "Completed" instead of Past
+      label: 'Completed',
     },
   }
 
@@ -74,15 +81,14 @@ export default function EventCard({ event }: EventCardProps) {
     label: event.dynamicStatus,
   }
 
+  const displayStatus = currentStatus.label || event.dynamicStatus
+
   const handleManage = () => {
     router.push(`/events/${event._id}/dashboard`)
   }
 
-  const displayStatus = currentStatus.label || event.dynamicStatus
-  // const isPast = event.dynamicStatus === 'Past'
-
   return (
-    <Card className="flex flex-col md:flex-row items-start md:items-center p-4 gap-4 relative shadow-sm">
+    <Card className="flex flex-col md:flex-row items-start md:items-center p-4 gap-4 relative shadow-sm hover:shadow-md transition-shadow">
       {/* Event Image */}
       <div className="w-[150px] h-[200px] relative">
         <Image
@@ -96,22 +102,33 @@ export default function EventCard({ event }: EventCardProps) {
 
       {/* Content */}
       <CardContent className="flex-1 w-full p-0 space-y-2 text-sm text-foreground">
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-bold text-sky-800 dark:text-foreground">{event.eventName}</h2>
-          <span className={clsx("inline-flex items-center text-xs font-semibold px-2 py-1 rounded", currentStatus.color)}>
+        {/* Title + Status */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <h2 className="text-lg font-bold text-sky-800 dark:text-foreground">
+            {event.eventName}
+          </h2>
+          <span
+            className={clsx(
+              'inline-flex items-center text-xs font-semibold px-2 py-1 rounded',
+              currentStatus.color
+            )}
+          >
             {currentStatus.icon}
             {displayStatus}
           </span>
         </div>
 
+
         {/* Venue */}
         <div className="flex items-center gap-2">
           <MapIcon size={16} />
-          <span>{event.venueName?.venueName}</span>
+          <span>
+            {event.venueName?.venueName}
+          </span>
         </div>
 
         {/* Type + Category */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-1">
             <Tag size={16} />
             <span>{event.eventType}</span>
@@ -126,12 +143,13 @@ export default function EventCard({ event }: EventCardProps) {
         <div className="flex items-center gap-2">
           <Calendar size={16} />
           <span>
-            {event.startDate} {event.startTime} - {event.endDate} {event.endTime}
+            {event.startDate} {event.startTime} → {event.endDate}{' '}
+            {event.endTime}
           </span>
         </div>
 
         {/* Organizer + Department */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-1">
             <Users size={16} />
             <span>{event.organizer?.organizerName}</span>
@@ -146,7 +164,9 @@ export default function EventCard({ event }: EventCardProps) {
         <div className="flex items-center gap-2">
           <MapPin size={16} />
           <span>
-            {[event.city, event.state, event.country].filter(Boolean).join(", ")}
+            {[event.city, event.state, event.country]
+              .filter(Boolean)
+              .join(', ')}
           </span>
         </div>
       </CardContent>
