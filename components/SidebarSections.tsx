@@ -49,27 +49,27 @@ const sideTabs: SideTab[] = [
       { name: 'Allotted Hotels', icon: FileText },
     ],
   },
-  {
-    name: 'Travel',
-    icon: Users,
-    baseUrl: 'travel',
-    subtabs: [
-      { name: 'Summary', icon: FileText },
-      { name: 'All Travels', icon: FileText },
-      { name: 'Travel Desk Team', icon: FileText },
-      { name: 'Reports', icon: FileText },
-      { name: 'Travel Settings', icon: Settings },
-    ],
-  },
-  {
-    name: 'Reports',
-    icon: Users,
-    baseUrl: 'reports',
-    subtabs: [
-      { name: 'Summary', icon: BookOpen },
-      { name: 'All Reports', icon: FileText },
-    ],
-  },
+  // {
+  //   name: 'Travel',
+  //   icon: Users,
+  //   baseUrl: 'travel',
+  //   subtabs: [
+  //     { name: 'Summary', icon: FileText },
+  //     { name: 'All Travels', icon: FileText },
+  //     { name: 'Travel Desk Team', icon: FileText },
+  //     { name: 'Reports', icon: FileText },
+  //     { name: 'Travel Settings', icon: Settings },
+  //   ],
+  // },
+  // {
+  //   name: 'Reports',
+  //   icon: Users,
+  //   baseUrl: 'reports',
+  //   subtabs: [
+  //     { name: 'Summary', icon: BookOpen },
+  //     { name: 'All Reports', icon: FileText },
+  //   ],
+  // },
 ];
 
 export default sideTabs;

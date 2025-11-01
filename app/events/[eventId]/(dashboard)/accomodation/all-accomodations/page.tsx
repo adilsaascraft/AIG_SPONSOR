@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from "react";
-import Link from 'next/link'; // ✅ Use Link from next/link
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { columns } from "@/components/columns/AccomodationSummaryHeader";
 import { DataTable } from "@/components/DataTable";
@@ -9,6 +10,9 @@ import { summaryData as initialData } from "@/data/accomodation";
 import { AccomodationSummaryHeader } from "@/components/columns/AccomodationSummaryHeader";
 
 export default function AllAccomodationPage() {
+  // ✅ Get eventId dynamically from URL
+  const { eventId } = useParams<{ eventId: string }>();
+
   const [data, setData] = useState<AccomodationSummaryHeader[]>(initialData);
   const [isOpen, setIsOpen] = useState(false);
   const [editItem, setEditItem] = useState<AccomodationSummaryHeader | null>(null);
@@ -40,8 +44,11 @@ export default function AllAccomodationPage() {
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-bold">All Accommodations</h1>
 
-        {/* ✅ Wrap Button with Link */}
-        <Link href="/home/accomodation/add-accomodations" passHref>
+        {/* ✅ Dynamic link with eventId */}
+        <Link
+          href={`/events/${eventId}/accomodation/add-accomodations`}
+          passHref
+        >
           <Button className="bg-sky-800 hover:bg-sky-900 text-white">
             + Add Accommodation
           </Button>
