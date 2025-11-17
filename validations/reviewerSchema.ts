@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+// Event Organizer Schema
 export const OrganizerFormSchema = z.object({
   _id: z.string().optional(), // for Edit mode
 

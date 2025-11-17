@@ -1,19 +1,23 @@
 import { z } from 'zod';
 
-export const registrationSchema = z.object({
-  _id: z.string(),
-  registraionNumber: z.string().regex(/^REG-\d{3}$/, {
-    message: "Registration number must be in the format REG-XXX",
-  }),
-  fullName: z.string().min(1, { message: "Full name is required" }),
-  category: z.string().min(1, "category required"), // Add more categories as needed
-  mobileNo: z.string().regex(/^\d{10}$/, {
-    message: "Mobile number must be 10 digits",
-  }),
-  email: z.string().email({ message: "Invalid email address" }),
-  state: z.string().min(1, { message: "State is required" }),
-  city: z.string().min(1, { message: "City is required" }),
-  date: z.string().min(1, "date required"),
-});
 
-export type registrationSchemaValues = z.infer<typeof registrationSchema>;
+// Event Registration Schema
+export const EventRegistrationFormSchema = z.object({
+  prefix: z.string().min(1, 'Prefix is required'),
+  name: z.string().min(1, 'Full name is required'),
+  gender: z.string().min(1, 'Gender is required'),
+  email: z.string().email('Invalid email'),
+  mobile: z.string().min(8, 'Phone number is required'),
+  affiliation: z.string().min(1, 'Affiliation is required'),
+  designation: z.string().min(1, 'Designation is required'),
+  medicalCouncilRegistration: z.string().min(1, 'Medical council registration is required'),
+  medicalCouncilState: z.string().min(1, 'Medical council state is required'),
+  mealPreference: z.string().min(1, 'Meal preference is required'),
+  address: z.string().min(1, 'Primary address is required'),
+  country: z.string().min(1, 'Country is required'),
+  state: z.string().min(1, 'State is required'),
+  city: z.string().min(1, 'City is required'),
+  pincode: z.string().min(1, 'Postal code is required'),
+})
+
+export type EventRegistrationFormValues = z.infer<typeof EventRegistrationFormSchema>

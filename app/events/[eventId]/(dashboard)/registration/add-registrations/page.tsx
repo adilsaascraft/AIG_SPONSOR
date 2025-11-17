@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from "next/navigation";
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { toast } from "sonner";
+import {EventRegistrationFormSchema, EventRegistrationFormValues} from "@/validations/registrationSchema"
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Form, FormControl, FormField,
@@ -19,28 +20,9 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
-const emailSchema = z.string().trim().email("Please enter a valid email address");
 
-// -------------------------
-const formSchema = z.object({
-  prefix: z.string().min(1, 'Prefix is required'),
-  fullname: z.string().min(1, 'Full name is required'),
-  gender: z.string().min(1, 'Gender is required'),
-  email: z.string().email('Invalid email'),
-  phone: z.string().min(8, 'Phone number is required'),
-  affiliation: z.string().min(1, 'Affiliation is required'),
-  designation: z.string().min(1, 'Designation is required'),
-  medicalCouncilReg: z.string().min(1, 'Medical council registration is required'),
-  medicalCouncilState: z.string().min(1, 'Medical council state is required'),
-  mealPreferences: z.string().min(1, 'Meal preference is required'),
-  primaryAddress: z.string().min(1, 'Primary address is required'),
-  country: z.string().min(1, 'Country is required'),
-  state: z.string().min(1, 'State is required'),
-  city: z.string().min(1, 'City is required'),
-  postalCode: z.string().min(1, 'Postal code is required'),
-})
 
-type FormValues = z.infer<typeof formSchema>
+
 
 export default function AddRegistrationPage() {
   const { eventId } = useParams();
@@ -130,6 +112,49 @@ const handleValidate = async () => {
 };
 
 
+// ------------------------------------
+// Fetch Meal Preferences API
+// ------------------------------------
+const [mealList, setMealList] = useState<any[]>([]);
+const [mealLoading, setMealLoading] = useState(true);
+
+const loadMealPreferences = async () => {
+  try {
+    setMealLoading(true);
+    const token = localStorage.getItem("token");
+
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/meal-preferences/active`,
+      {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      }
+    );
+
+    const data = await res.json();
+    console.log("Meal Preferences:", data);
+
+    if (res.ok && data.success) {
+      setMealList(
+        data.data.filter((item: any) => item.status === "Active")
+      );
+    } else {
+      toast.error("Failed to load meal preferences.");
+    }
+  } catch (error) {
+    toast.error("Unable to load meal preferences.");
+  } finally {
+    setMealLoading(false);
+  }
+};
+
+useEffect(() => {
+  if (validated) loadMealPreferences();
+}, [validated]);
+
+
+
 
   const handleBack = () => {
     setValidated(false);
@@ -140,35 +165,75 @@ const handleValidate = async () => {
   // -------------------------
   // Registration Form
   // -------------------------
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<EventRegistrationFormValues>({
+    resolver: zodResolver(EventRegistrationFormSchema),
     defaultValues: {
       prefix: '',
-      fullname: '',
+      name: '',
       gender: '',
       email: email,
-      phone: '',
+      mobile: '',
       affiliation: '',
       designation: '',
-      medicalCouncilReg: '',
+      medicalCouncilRegistration: '',
       medicalCouncilState: '',
-      mealPreferences: '',
-      primaryAddress: '',
+      mealPreference: '',
+      address: '',
       country: '',
       state: '',
       city: '',
-      postalCode: '',
+      pincode: '',
     },
   });
 
-  const onSubmit = async (values: FormValues) => {
-    console.log("Submitting actual form:", values);
-    alert("Registration successful!");
-  };
-
-  if (validated && form.getValues('email') !== email) {
-    form.setValue('email', email);
+  useEffect(() => {
+  if (validated && email) {
+    form.setValue("email", email);
   }
+}, [validated, email]);
+
+// On submit function 
+
+  const onSubmit = async (values: EventRegistrationFormValues) => {
+  const token = localStorage.getItem("token");
+
+  const loadingToast = toast.loading("Submitting registration...");
+
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/event/${eventId}/register`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+        body: JSON.stringify(values),
+      }
+    );
+
+    const result = await res.json();
+    console.log("Registration API response:", result);
+
+    toast.dismiss(loadingToast);
+
+    if (!res.ok || !result.success) {
+      toast.error(result.message || "Registration failed.");
+      return;
+    }
+
+    toast.success("Registration successful!");
+
+    // Optional: Reset form
+    form.reset();
+    setValidated(false);
+    setEmail("");
+
+  } catch (error) {
+    toast.dismiss(loadingToast);
+    toast.error("Server error. Please try again.");
+  }
+};
 
   return (
     <div className="p-6 space-y-6">
@@ -222,7 +287,7 @@ const handleValidate = async () => {
                 {/* Full Name */}
                 <FormField
                   control={form.control}
-                  name="fullname"
+                  name="name"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Full Name * (As to appear on badge & certificate)</FormLabel>
@@ -254,7 +319,7 @@ const handleValidate = async () => {
                 {/* Phone */}
                 <FormField
                   control={form.control}
-                  name="phone"
+                  name="mobile"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Mobile No. *</FormLabel>
@@ -299,7 +364,7 @@ const handleValidate = async () => {
                 {/* Medical Council Reg */}
                 <FormField
                   control={form.control}
-                  name="medicalCouncilReg"
+                  name="medicalCouncilRegistration"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Medical Council Registration *</FormLabel>
@@ -329,7 +394,7 @@ const handleValidate = async () => {
                 {/* Primary Address */}
                 <FormField
                   control={form.control}
-                  name="primaryAddress"
+                  name="address"
                   render={({ field }) => (
                     <FormItem className="md:col-span-2">
                       <FormLabel>Primary Address *</FormLabel>
@@ -389,7 +454,7 @@ const handleValidate = async () => {
                 {/* Postal Code */}
                 <FormField
                   control={form.control}
-                  name="postalCode"
+                  name="pincode"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Postal Code *</FormLabel>
@@ -428,7 +493,7 @@ const handleValidate = async () => {
   {/* Meal Preference */}
   <FormField
     control={form.control}
-    name="mealPreferences"
+    name="mealPreference"
     render={({ field }) => (
       <FormItem className='w-full'>
         <FormLabel>Meal Preferences *</FormLabel>
@@ -439,9 +504,20 @@ const handleValidate = async () => {
             </SelectTrigger>
           </FormControl>
           <SelectContent>
-            <SelectItem value="Veg">Veg</SelectItem>
-            <SelectItem value="Non-Veg">Non-Veg</SelectItem>
-            <SelectItem value="Other">Other</SelectItem>
+            {mealLoading && (
+            <SelectItem disabled value="loading">Loading...</SelectItem>
+          )}
+
+          {!mealLoading && mealList.length === 0 && (
+            <SelectItem disabled value="no-items">No meal options available</SelectItem>
+          )}
+
+          {mealList.map((meal) => (
+            <SelectItem key={meal._id} value={meal.mealName}>
+              {meal.mealName}
+            </SelectItem>
+          ))}
+
           </SelectContent>
         </Select>
         <FormMessage />
