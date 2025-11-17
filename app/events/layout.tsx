@@ -1,18 +1,22 @@
-import '@/styles/globals.css'
-import { Toaster } from "@/components/ui/sonner"
+'use client';
+
+import { usePathname } from 'next/navigation';
 import HomeNavbar from '@/components/HomeNavbar';
 
-export default function RootLayout({
+export default function EventsLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+
+  // Show HomeNavbar only on /events (not nested routes)
+  const showNavbar = pathname === '/events';
+
   return (
-    <>
-    <HomeNavbar />
-   
-        {children}
-        <Toaster />
-   </>
-  )
+    <div className="min-h-screen flex flex-col">
+      {showNavbar && <HomeNavbar />}
+      <main className="flex-1">{children}</main>
+    </div>
+  );
 }

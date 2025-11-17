@@ -1,26 +1,27 @@
 'use client'
 
 import { useState } from 'react'
+import { useParams } from "next/navigation";
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { toast } from "sonner";
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
+  Form, FormControl, FormField,
+  FormItem, FormLabel, FormMessage,
 } from '@/components/ui/form'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select, SelectContent, SelectItem,
+  SelectTrigger, SelectValue
+} from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
-// -------------------------------------
-// Zod schema
-// -------------------------------------
+const emailSchema = z.string().trim().email("Please enter a valid email address");
+
+// -------------------------
 const formSchema = z.object({
   prefix: z.string().min(1, 'Prefix is required'),
   fullname: z.string().min(1, 'Full name is required'),
@@ -41,36 +42,104 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>
 
-// -------------------------------------
-// Main Component
-// -------------------------------------
 export default function AddRegistrationPage() {
+  const { eventId } = useParams();
+
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [validated, setValidated] = useState(false)
 
-  // Step 1: Email Validation
-  const handleValidate = () => {
-    if (email.trim() === '') {
-      setError('Please enter an email address.')
-      return
+  
+  
+
+// -------------------------
+//  STEP 1 — REAL EMAIL VALIDATION API WITH TOASTS
+// -----------------------
+
+const emailSchema = z.string().trim().email("Please enter a valid email address");
+
+// -------------------------
+//  STEP 1 — REAL EMAIL VALIDATION API WITH STRONG EMAIL VALIDATION
+// -------------------------
+const handleValidate = async () => {
+  setError("");
+
+  // -----------------------------------------
+  // 1️⃣ STRONG CLIENT-SIDE EMAIL VALIDATION
+  // -----------------------------------------
+  const parsed = emailSchema.safeParse(email);
+
+  if (!parsed.success) {
+    const msg = parsed.error.issues[0].message;
+    toast.error(msg);
+    setError(msg);
+    return;
+  }
+
+  const token = localStorage.getItem("token");
+
+  // -----------------------------------------
+  // 2️⃣ Show loading toast
+  // -----------------------------------------
+  const loadingToast = toast.loading("Checking email...");
+
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/event/${eventId}/check-email`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+        body: JSON.stringify({ email }),
+      }
+    );
+
+    const result = await res.json();
+    toast.dismiss(loadingToast);
+
+    console.log("Email validation response:", result);
+
+    // -----------------------------------------
+    // 3️⃣ EMAIL ALREADY REGISTERED
+    // -----------------------------------------
+    if (result.success === true) {
+      toast.error("Email is already registered for this event.");
+      setError("Email is already registered for this event.");
+      setValidated(false);
+      return;
     }
 
-    if (email.trim().toLowerCase() === 'admin@aig.com') {
-      setError('')
-      setValidated(true)
-    } else {
-      setError('This email id does not exist.')
+    // -----------------------------------------
+    // 4️⃣ EMAIL NOT REGISTERED → OPEN FORM
+    // -----------------------------------------
+    if (result.success === false) {
+      toast.success("Email is valid. Proceed with registration.");
+      setError("");
+      setValidated(true);
+      return;
     }
+
+  } catch (err) {
+    console.log("Email check API error:", err);
+    toast.dismiss(loadingToast);
+    toast.error("Something went wrong. Please try again.");
+    setError("Something went wrong. Please try again.");
   }
+};
+
+
 
   const handleBack = () => {
-    setValidated(false)
-    setEmail('')
-    setError('')
-  }
+    setValidated(false);
+    setEmail('');
+    setError('');
+  };
 
-  // Step 2: Registration Form
+  // -------------------------
+  // Registration Form
+  // -------------------------
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -90,27 +159,26 @@ export default function AddRegistrationPage() {
       city: '',
       postalCode: '',
     },
-  })
+  });
 
-  const onSubmit = (values: FormValues) => {
-    console.log('Form submitted:', values)
-    alert('Registration successful!')
-  }
+  const onSubmit = async (values: FormValues) => {
+    console.log("Submitting actual form:", values);
+    alert("Registration successful!");
+  };
 
-  // Update email field when validated
   if (validated && form.getValues('email') !== email) {
-    form.setValue('email', email)
+    form.setValue('email', email);
   }
 
   return (
     <div className="p-6 space-y-6">
       <h1 className="text-2xl font-semibold">Add Registration</h1>
 
-      {/* ------------------ STEP 1 ------------------ */}
+      {/* STEP 1: Email Validation */}
       {!validated && (
         <Card className="bg-sky-50 border-none p-6 flex flex-col items-center space-y-4">
           <p className="text-center text-sm md:text-base">
-            Before proceeding, please enter the email id you wish to register to avoid duplicate entries.
+            Before proceeding, please enter the email id to avoid duplicate registrations.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center gap-2 w-full justify-center">
