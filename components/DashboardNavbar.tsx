@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  Edit,
-  Eye,
   HelpCircle,
   Mail,
   Phone,
@@ -178,14 +176,6 @@ export default function DashboardNavbar() {
         {/* -------------- RIGHT (Desktop) -------------- */}
         {!showDropdown && (
           <div className="flex items-center gap-4">
-            <Link href="#" className="flex items-center gap-2 text-sm hover:underline">
-              <Edit size={16} /> Edit Website
-            </Link>
-
-            <Link href="#" className="flex items-center gap-2 text-sm hover:underline">
-              <Eye size={16} /> Preview
-            </Link>
-
             <HoverCard>
               <HoverCardTrigger>
                 <HelpCircle className="cursor-pointer" size={20} />
