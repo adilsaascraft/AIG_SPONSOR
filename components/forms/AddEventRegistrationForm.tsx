@@ -99,25 +99,22 @@ export default function AddEventRegistrationForm({
   };
 
   useEffect(() => {
-    loadMealPreferences();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventId]);
+  loadMealPreferences();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [eventId]);
 
-  // when defaultValues (edit mode) arrives, patch the form
-  useEffect(() => {
-    if (defaultValues) {
-      // patch only keys present in defaultValues so we don't clear anything else
-      Object.keys(defaultValues).forEach((k) => {
-        // @ts-ignore
-        form.setValue(k as any, (defaultValues as any)[k]);
-      });
-    }
-    // ensure email is set from default or remains
-    if (!defaultValues?.email && form.getValues("email") === "") {
-      // do nothing
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultValues]);
+useEffect(() => {
+  if (defaultValues) {
+    const validKeys = Object.keys(form.getValues()) as (keyof EventRegistrationFormValues)[];
+
+    validKeys.forEach((key) => {
+      if (key in defaultValues) {
+        form.setValue(key, defaultValues[key]);
+      }
+    });
+  }
+}, [defaultValues]);
+
 
   // ensure when mode is create but props change (like parent sets an email), reflect it
   useEffect(() => {
