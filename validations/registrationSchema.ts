@@ -1,8 +1,10 @@
+import { id } from 'date-fns/locale';
 import { z } from 'zod';
 
 
 // Event Registration Schema
 export const EventRegistrationFormSchema = z.object({
+  _id: z.string().optional(), // for Edit mode
   prefix: z.string().min(1, 'Prefix is required'),
   name: z.string().min(1, 'Full name is required'),
   gender: z.string().min(1, 'Gender is required'),

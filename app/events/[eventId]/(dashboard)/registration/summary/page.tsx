@@ -64,9 +64,19 @@ async function generatePremiumBadgePNG(registration: any) {
     wrapper.style.background = "#fff";
     container.appendChild(wrapper);
 
-    // Prepare dates
-    const start = event?.startDate ? getIndianFormattedDate(new Date(event.startDate)) : "Invalid Date";
-    const end = event?.endDate ? getIndianFormattedDate(new Date(event.endDate)) : "Invalid Date";
+// Event Start and End Date
+  function parseDDMMYYYY(dateStr: string) {
+  if (!dateStr) return null;
+  const [day, month, year] = dateStr.split("/").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+const startDateObj = parseDDMMYYYY(event?.startDate);
+const endDateObj = parseDDMMYYYY(event?.endDate);
+
+const start = startDateObj ? getIndianFormattedDate(startDateObj) : "Invalid Date";
+const end = endDateObj ? getIndianFormattedDate(endDateObj) : "Invalid Date";
+
 
     // Build HTML for Vertical VIP Premium badge (inline styles to keep rendering self-contained)
     const nameEsc = (registration.name || "Attendee").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -119,23 +129,25 @@ async function generatePremiumBadgePNG(registration: any) {
           </div>
         </div>
 
-        <!-- VIP ribbon -->
-        <div style="margin: 18px 30px 30px 30px; text-align:center;">
-          <div style="
-            display:inline-block;
-            width:100%;
-            border-radius:999px;
-            padding:12px 18px;
-            background: linear-gradient(90deg, #ff7a00 0%, #ffb347 100%);
-            color:white;
-            font-weight:800;
-            font-size:16px;
-            box-shadow: 0 10px 24px rgba(30,90,190,0.08);
-            letter-spacing: 1px;
-          ">
-            VIP PASS
-          </div>
-        </div>
+       <!-- VIP ribbon -->
+<div style="margin: 18px 30px 30px 30px; text-align:center;">
+  <div style="
+    display:inline-block;
+    width:100%;
+    border-radius:999px;
+    padding:12px 18px;
+    background: linear-gradient(90deg, #0041C2 0%, #0066FF 100%);
+    color:white;
+    font-weight:800;
+    font-size:16px;
+    box-shadow: 0 10px 24px rgba(0, 60, 140, 0.18);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  ">
+    Sponsor
+  </div>
+</div>
+
 
         <!-- footer small note -->
         <div style="padding: 0 24px 28px 24px; text-align:center; color:#6b7280; font-size:12px;">
@@ -166,7 +178,6 @@ async function generatePremiumBadgePNG(registration: any) {
     const dataUrl = await toPng(badgeNode, {
       quality: 1,
       pixelRatio: 3,
-      useShallowClone: true,
       backgroundColor: "#ffffff",
     });
 
@@ -278,7 +289,7 @@ export default function RegistrationSummaryPage() {
 
     {
       id: "badge",
-      header: "Badge",
+      header: "Download Badge",
       cell: ({ row }) => {
         const reg = row.original;
         return (

@@ -1,15 +1,15 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import ConferenceRegistrationClient from "@/components/clients/registration/ConferenceRegistrationClient";
+import AttendeeRegistrationClient from "@/components/clients/registration/AttendeeRegistrationClient";
 
-export default function ConferenceRegistrationPage() {
+export default function AttendeeRegistrationPage() {
   const { eventId } = useParams();
   if (!eventId || Array.isArray(eventId)) return null;
 
   return (
     <div className="p-4">
-      <ConferenceRegistrationClient eventId={eventId} />
+      <AttendeeRegistrationClient eventId={eventId} />
     </div>
   );
 }
