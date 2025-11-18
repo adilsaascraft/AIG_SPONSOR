@@ -33,7 +33,6 @@ interface Props {
   mode?: "create" | "edit";
   defaultValues?: Partial<EventRegistrationFormValues> & { _id?: string };
   onSuccess?: () => void;
-  onCancel?: () => void;
 }
 
 export default function AddEventRegistrationForm({
@@ -41,7 +40,6 @@ export default function AddEventRegistrationForm({
   mode = "create",
   defaultValues,
   onSuccess,
-  onCancel,
 }: Props) {
   // initialize form (keep defaultValues shallowly; we will patch in useEffect)
   const form = useForm<EventRegistrationFormValues>({
