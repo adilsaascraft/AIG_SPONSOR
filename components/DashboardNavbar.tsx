@@ -102,7 +102,7 @@ export default function DashboardNavbar() {
       localStorage.removeItem("selectedEvent");
       globalMutate(() => true, undefined, { revalidate: false });
       setLogoutDialogOpen(false);
-      router.push("/login");
+      router.push("/");
     } finally {
       setLoading(false);
     }

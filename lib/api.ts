@@ -1,59 +1,75 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
-// Refresh token function
-async function refreshAccessToken() {
+// Detect which role API should be used based on endpoint prefix
+function getApiPrefix(endpoint: string) {
+  if (endpoint.startsWith("/sponsor")) return "/api/sponsors";
+  if (endpoint.startsWith("/exhibitor")) return "/api/exhibitors";
+  throw new Error(
+    "Invalid endpoint: must start with /sponsor or /exhibitor"
+  );
+}
+
+// Detect correct refresh URL based on role
+function getRefreshUrl(endpoint: string) {
+  if (endpoint.startsWith("/sponsor")) return `${BASE_URL}/api/sponsors/refresh-token`;
+  if (endpoint.startsWith("/exhibitor")) return `${BASE_URL}/api/exhibitors/refresh-token`;
+  return null;
+}
+
+// Refresh Access Token via httpOnly refresh cookie
+async function refreshAccessToken(endpoint: string) {
   try {
-    const res = await fetch(`${BASE_URL}/api/sponsors/refresh-token`, {
+    const refreshUrl = getRefreshUrl(endpoint);
+    if (!refreshUrl) return null;
+
+    const res = await fetch(refreshUrl, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
-      credentials: "include", // send refreshToken cookie
     });
 
     const json = await res.json();
     if (!res.ok) throw new Error(json?.message || "Refresh failed");
 
-    localStorage.setItem("token", json.accessToken); // update accessToken
+    // No localStorage token needed (middleware uses cookies)
     return json.accessToken;
   } catch (err) {
-    console.error("Refresh token failed:", err);
-    localStorage.removeItem("token");
+    console.error("Refresh failed:", err);
     return null;
   }
 }
 
 /**
- * API helper
- * Automatically attaches accessToken for protected routes
- * and retries once on 401 using refresh token
+ * Universal API Helper
+ * Works for both Sponsors and Exhibitors
+ * Compatible with Next.js Middleware (token in cookies)
  */
 export async function api(endpoint: string, options: RequestInit = {}) {
-  // List of public endpoints that do NOT require a token
   const publicEndpoints = ["/login", "/forgot-password", "/reset-password"];
+  const isPublic = publicEndpoints.some((p) => endpoint.includes(p));
 
-  let token: string | null = null;
-
-  if (!publicEndpoints.some((path) => endpoint.startsWith(path))) {
-    token = localStorage.getItem("token");
-  }
+  const apiPrefix = getApiPrefix(endpoint);
+  const finalUrl = `${BASE_URL}${apiPrefix}${endpoint.replace(/^(\/sponsor|\/exhibitor)/, "")}`;
 
   const makeRequest = async () =>
-    fetch(`${BASE_URL}/api/sponsors${endpoint}`, {
+    fetch(finalUrl, {
+      ...options,
       headers: {
         "Content-Type": "application/json",
         ...(options.headers || {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      credentials: "include",
-      ...options,
+      credentials: "include", // REQUIRED: sends accessToken + refreshToken cookies
     });
 
   let res = await makeRequest();
 
-  // If access token expired, try refreshing once (only for protected endpoints)
-  if (res.status === 401 && token) {
-    token = await refreshAccessToken();
-    if (token) {
-      res = await makeRequest(); // retry original request
+  // If token expired → try refresh (only for protected routes)
+  if (res.status === 401 && !isPublic) {
+    const newToken = await refreshAccessToken(endpoint);
+
+    if (newToken) {
+      // Backend already sets cookie; just retry request
+      res = await makeRequest();
     }
   }
 

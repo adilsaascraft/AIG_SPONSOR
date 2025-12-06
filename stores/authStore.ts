@@ -1,59 +1,95 @@
-'use client'
-import { create } from 'zustand'
+"use client";
+import { create } from "zustand";
 
 type User = {
-  id: string
-  email: string
-  role?: string
-  name?: string
-}
+  id: string;
+  email: string;
+  role: "sponsor" | "exhibitor";
+  name?: string;
+  sponsorName?: string;
+  exhibitorName?: string;
+};
 
 type AuthState = {
-  user: User | null
-  token: string | null
-  setUser: (user: User | null, token?: string) => void
-  hydrateUser: () => Promise<void>
-  logout: () => void
-}
+  user: User | null;
+  setUser: (user: User | null) => void;
+  hydrateUser: () => Promise<void>;
+  logout: () => Promise<void>;
+};
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
-  token: null,
 
-  setUser: (user, token) => {
-    if (token) {
-      localStorage.setItem('aig_token', token)
-      set({ token })
-    }
-    set({ user })
+  // Save logged-in user info
+  setUser: (user) => {
+    set({ user });
   },
 
+  /**
+   * Hydrate user on page load (SSR-safe)
+   * Called inside layout.tsx or root provider
+   */
   hydrateUser: async () => {
-    const token = localStorage.getItem('aig_token')
-    if (!token) return set({ user: null, token: null })
-
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/me`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      )
-      if (res.ok) {
-        const data = await res.json()
-        set({ user: data.user, token })
-      } else {
-        localStorage.removeItem('aig_token')
-        set({ user: null, token: null })
+      // We don't know the role yet → try both
+      const base = process.env.NEXT_PUBLIC_API_URL;
+
+      const fetchSponsor = fetch(`${base}/api/sponsors/me`, {
+        credentials: "include",
+      });
+
+      const fetchExhibitor = fetch(`${base}/api/exhibitors/me`, {
+        credentials: "include",
+      });
+
+      const [sponsorRes, exhibitorRes] = await Promise.all([
+        fetchSponsor,
+        fetchExhibitor,
+      ]);
+
+      if (sponsorRes.ok) {
+        const json = await sponsorRes.json();
+        set({ user: { ...json.data, role: "sponsor" } });
+        return;
       }
-    } catch {
-      localStorage.removeItem('aig_token')
-      set({ user: null, token: null })
+
+      if (exhibitorRes.ok) {
+        const json = await exhibitorRes.json();
+        set({ user: { ...json.data, role: "exhibitor" } });
+        return;
+      }
+
+      // If both fail → no user logged in
+      set({ user: null });
+    } catch (err) {
+      console.error("hydrateUser failed:", err);
+      set({ user: null });
     }
   },
 
-  logout: () => {
-    localStorage.removeItem('aig_token')
-    set({ user: null, token: null })
+  /**
+   * Logout user → clears store + backend cookies
+   */
+  logout: async () => {
+    try {
+      const { user } = get();
+      const base = process.env.NEXT_PUBLIC_API_URL;
+
+      if (user?.role === "sponsor") {
+        await fetch(`${base}/api/sponsors/logout`, {
+          method: "POST",
+          credentials: "include",
+        });
+      } else if (user?.role === "exhibitor") {
+        await fetch(`${base}/api/exhibitors/logout`, {
+          method: "POST",
+          credentials: "include",
+        });
+      }
+    } catch (err) {
+      console.error("Logout error:", err);
+    } finally {
+      set({ user: null });
+    }
   },
-}))
+}));
