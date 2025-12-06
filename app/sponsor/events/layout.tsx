@@ -1,17 +1,14 @@
-'use client';
-
-import { usePathname } from 'next/navigation';
-import HomeNavbar from '@/components/HomeNavbar';
+import { usePathname } from "next/navigation";
+import HomeNavbar from "@/components/HomeNavbar";
 
 export default function EventsLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
 
-  // Show HomeNavbar only on /events (not nested routes)
-  const showNavbar = pathname === '/events';
+  const pathname = usePathname();
+  const showNavbar = pathname === "/sponsor/events";
 
   return (
     <div className="min-h-screen flex flex-col">

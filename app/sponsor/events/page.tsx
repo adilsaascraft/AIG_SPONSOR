@@ -3,8 +3,13 @@
 
 import useSWR from "swr"
 import EventsPageClient from "@/components/clients/EventsPageClient"
-import { fetcher } from "@/lib/fetcher"
 import { EventType } from "@/types/event"
+
+export const fetcher = (url: string) =>
+  fetch(url, {
+    credentials: "include", // <-- CRITICAL
+  }).then((res) => res.json());
+
 
 export default function EventsPage() {
   const { data } = useSWR<{ success: boolean; events: EventType[] }>(
