@@ -52,16 +52,17 @@ export default function AddEventRegistrationForm({
       mobile: "",
       affiliation: "",
       designation: "",
-      medicalCouncilRegistration: "",
-      medicalCouncilState: "",
+      mciNumber: "",
+      mciState: "",
       mealPreference: "",
       address: "",
       country: "",
       state: "",
       city: "",
       pincode: "",
+
       ...(defaultValues || {}),
-    },
+    }
   });
 
   const [mealList, setMealList] = useState<
@@ -99,21 +100,21 @@ export default function AddEventRegistrationForm({
   };
 
   useEffect(() => {
-  loadMealPreferences();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [eventId]);
+    loadMealPreferences();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eventId]);
 
-useEffect(() => {
-  if (defaultValues) {
-    const validKeys = Object.keys(form.getValues()) as (keyof EventRegistrationFormValues)[];
+  useEffect(() => {
+    if (defaultValues) {
+      const validKeys = Object.keys(form.getValues()) as (keyof EventRegistrationFormValues)[];
 
-    validKeys.forEach((key) => {
-      if (key in defaultValues) {
-        form.setValue(key, defaultValues[key]);
-      }
-    });
-  }
-}, [defaultValues]);
+      validKeys.forEach((key) => {
+        if (key in defaultValues) {
+          form.setValue(key, defaultValues[key]);
+        }
+      });
+    }
+  }, [defaultValues]);
 
 
   // ensure when mode is create but props change (like parent sets an email), reflect it
@@ -279,7 +280,7 @@ useEffect(() => {
             {/* Medical Council Reg */}
             <FormField
               control={form.control}
-              name="medicalCouncilRegistration"
+              name="mciNumber"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Medical Council Registration *</FormLabel>
@@ -294,7 +295,7 @@ useEffect(() => {
             {/* Medical Council State */}
             <FormField
               control={form.control}
-              name="medicalCouncilState"
+              name="mciState"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Medical Council State *</FormLabel>
@@ -458,8 +459,8 @@ useEffect(() => {
                   ? "Updating Registration..."
                   : "Confirming Registration..."
                 : mode === "edit"
-                ? "Update Registration"
-                : "Confirm Registration"}
+                  ? "Update Registration"
+                  : "Confirm Registration"}
             </Button>
           </div>
         </form>

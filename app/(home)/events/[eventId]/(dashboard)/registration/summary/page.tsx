@@ -4,7 +4,7 @@ import RegistrationSummaryCard from "@/components/RegistrationSummaryCard";
 import React, { useMemo, useState, useEffect } from "react";
 import useSWR from "swr";
 import { useParams } from "next/navigation";
-import { fetcher } from "@/lib/fetcher";
+import  {fetcher}  from "@/lib/fetcher";
 import { DataTable } from "@/components/DataTable";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ function getHiddenContainer() {
       position: "fixed",
       top: "-9999px",
       left: "-9999px",
-      display: "inline-block",
+      display: "inline-block", // ✅ FIX
       opacity: "0",
       pointerEvents: "none",
       zIndex: "-99999",
@@ -47,7 +47,7 @@ function getHiddenContainer() {
   return container;
 }
 
-export async function generatePremiumBadgePNG(registration: any) {
+async function generatePremiumBadgePNG(registration: any) {
   try {
     const event = registration?.eventId || {};
     const container = getHiddenContainer();

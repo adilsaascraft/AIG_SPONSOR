@@ -11,8 +11,8 @@ import {
   FaIdBadge,
   FaUserTie
 } from "react-icons/fa"
-import { departments} from "@/data/departmentsData";
-import {medicalCouncils} from "@/data/councilData";
+import { departments } from "@/data/departmentsData";
+import { medicalCouncils } from "@/data/councilData";
 import InputWithIcon from "@/components/InputWithIcon"
 
 import {
@@ -65,6 +65,7 @@ const TextField = memo(({ control, name, label, icon, placeholder, ...props }: a
     )}
   />
 ))
+TextField.displayName = "TextField"
 
 const SelectField = memo(({ control, name, label, options }: any) => (
   <FormField
@@ -92,6 +93,7 @@ const SelectField = memo(({ control, name, label, options }: any) => (
     )}
   />
 ))
+SelectField.displayName = "SelectField"
 
 /* =========================
    🚀 Main Component
@@ -225,7 +227,7 @@ export default function AddUserForm({ onSave }: AddUserFormProps) {
                 <FormItem className="col-span-1 md:col-span-2">
                   <FormLabel>Address *</FormLabel>
                   <FormControl>
-                    <textarea {...field} className="w-full border rounded p-2" placeholder="Full Address"/>
+                    <textarea {...field} className="w-full border rounded p-2" placeholder="Full Address" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -245,6 +247,14 @@ export default function AddUserForm({ onSave }: AddUserFormProps) {
               type={showPassword ? "text" : "password"}
             />
 
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setShowPassword(prev => !prev)}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </Button>
+
             <TextField
               control={form.control}
               name="confirmPassword"
@@ -252,6 +262,14 @@ export default function AddUserForm({ onSave }: AddUserFormProps) {
               icon={<FaLock />}
               type="password"
             />
+
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setShowPassword(prev => !prev)}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </Button>
 
             <FormField
               control={form.control}
