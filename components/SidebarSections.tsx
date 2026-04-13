@@ -36,17 +36,17 @@ const sideTabs: SideTab[] = [
       { name: 'Add Registrations', icon: Users },
     ],
   },
-  {
-    name: 'Accomodation',
-    icon: Users,
-    baseUrl: 'accomodation',
-    subtabs: [
-      { name: 'Summary', icon: FileText },
-      { name: 'All Accomodations', icon: FileText },
-      { name: 'Add Accomodations', icon: FileText },
-      { name: 'Allotted Hotels', icon: FileText },
-    ],
-  },
+  // {
+  //   name: 'Accomodation',
+  //   icon: Users,
+  //   baseUrl: 'accomodation',
+  //   subtabs: [
+  //     { name: 'Summary', icon: FileText },
+  //     { name: 'All Accomodations', icon: FileText },
+  //     { name: 'Add Accomodations', icon: FileText },
+  //     { name: 'Allotted Hotels', icon: FileText },
+  //   ],
+  // },
   {
     name: 'Travel',
     icon: Users,
