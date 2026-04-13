@@ -15,7 +15,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  turbopack: {},
   webpack(config) {
+    
     // Add SVGR support for importing SVGs as React components
     config.module.rules.push({
       test: /\.svg$/i,
