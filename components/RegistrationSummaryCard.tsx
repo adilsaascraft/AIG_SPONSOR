@@ -91,6 +91,14 @@ export default function RegistrationSummaryCard() {
       ? Math.round((data.usedRegistrations / data.totalQuota) * 100)
       : 0;
 
+  const startDate = data?.startDate
+    ? getIndianFormattedDate(new Date(data.startDate))
+    : "-";
+
+  const endDate = data?.endDate
+    ? getIndianFormattedDate(new Date(data.endDate))
+    : "-";
+
   return (
     <div className="flex flex-col gap-4 py-4">
       <div className="grid auto-rows-min gap-6 md:grid-cols-3">
@@ -112,7 +120,7 @@ export default function RegistrationSummaryCard() {
             )}
 
             <p className="text-sm text-gray-600 mt-3">
-              Registration Starts From <strong>20 March 2026</strong>
+              Registration Starts From <strong>{startDate}</strong>
             </p>
           </CardContent>
         </Card>
@@ -144,7 +152,7 @@ export default function RegistrationSummaryCard() {
           <CardHeader className="text-center">
             <CardTitle className="text-lg text-gray-700 flex items-center justify-center gap-2">
               <Clock className="w-5 h-5 text-yellow-600" />
-              Pending Registrations
+              Remaining Registrations
             </CardTitle>
           </CardHeader>
 
@@ -156,7 +164,7 @@ export default function RegistrationSummaryCard() {
             )}
 
             <p className="text-sm text-gray-600 mt-3">
-              Valid Till <strong>30 March 2026</strong>
+              Valid Till <strong>{endDate}</strong>
             </p>
 
             {/* Progress Bar */}

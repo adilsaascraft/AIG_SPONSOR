@@ -1,10 +1,8 @@
 import {
   Home,
   Users,
-  BookOpen,
   LucideIcon,
   FileText,
-  Settings,
   ArrowLeftIcon,
 } from 'lucide-react';
 
@@ -34,7 +32,7 @@ const sideTabs: SideTab[] = [
     baseUrl: 'registration',
     subtabs: [
       { name: 'Summary', icon: FileText },
-      { name: 'Attendee Registrations', icon: Users },
+      { name: 'Create User', icon: Users },
       { name: 'Add Registrations', icon: Users },
     ],
   },
@@ -49,18 +47,16 @@ const sideTabs: SideTab[] = [
       { name: 'Allotted Hotels', icon: FileText },
     ],
   },
-  // {
-  //   name: 'Travel',
-  //   icon: Users,
-  //   baseUrl: 'travel',
-  //   subtabs: [
-  //     { name: 'Summary', icon: FileText },
-  //     { name: 'All Travels', icon: FileText },
-  //     { name: 'Travel Desk Team', icon: FileText },
-  //     { name: 'Reports', icon: FileText },
-  //     { name: 'Travel Settings', icon: Settings },
-  //   ],
-  // },
+  {
+    name: 'Travel',
+    icon: Users,
+    baseUrl: 'travel',
+    subtabs: [
+      { name: 'Summary', icon: FileText },
+      { name: 'All Travels', icon: FileText },
+      { name: 'Travel Desk Support', icon: FileText },
+    ],
+  },
   // {
   //   name: 'Reports',
   //   icon: Users,

@@ -11,3 +11,15 @@ export const getIndianFormattedDate = (date: Date = new Date()) => {
     timeZone: "Asia/Kolkata",
   })
 }
+
+
+export const formatShortDate = (date:Date = new Date()) => {
+
+  return date.toLocaleDateString("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  })
+}
+
+

@@ -1,181 +1,80 @@
-// components/eventBadge.tsx
 "use client";
 
-import React, { forwardRef, useImperativeHandle, useRef } from "react";
-import { QRCodeSVG } from "qrcode.react";
-import { toPng, toSvg } from "html-to-image";
-
-import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
-
-/**
- * EventBadge ref API:
- *  - downloadPng(filename?: string)
- *  - downloadSvg(filename?: string)
- *  - getPngFile(filename?: string) => Promise<File>
- *  - getSvgString() => Promise<string>
- */
-export type EventBadgeHandle = {
-  downloadPng: (filename?: string) => Promise<void>;
-  downloadSvg: (filename?: string) => Promise<void>;
-  getPngFile: (filename?: string) => Promise<File | null>;
-  getSvgString: () => Promise<string | null>;
-};
-
 interface EventBadgeProps {
-  registration: any;
-  className?: string;
+  name: string;
+  prefix?: string;
+  regNum: string;
+  eventName: string;
+  start: string;
+  end: string;
+  qrSrc: string;
+  role?: string;
 }
 
-export const EventBadge = forwardRef<EventBadgeHandle, EventBadgeProps>(
-  ({ registration, className }, ref) => {
-    const rootRef = useRef<HTMLDivElement | null>(null);
+export default function EventBadge({
+  name,
+  prefix,
+  regNum,
+  eventName,
+  start,
+  end,
+  qrSrc,
+  role = "SPONSOR",
+}: EventBadgeProps) {
+  return (
+    <div
+      id="badge-root"
+      className="w-[520px] rounded-[24px] overflow-hidden bg-white shadow-xl border"
+      style={{
+        fontFamily: "Inter, system-ui",
+      }}
+    >
+      {/* Header */}
+      <div className="bg-gradient-to-r from-[#0B3C91] via-[#1E63D5] to-[#4DA3FF] px-6 py-7 text-center relative">
+        <div className="text-white text-[22px] font-bold tracking-wide">
+          {prefix ? `${prefix} ${name}` : name}
+        </div>
+        <div className="text-white/90 text-sm mt-1">
+          REG NO: <span className="font-extrabold">{regNum}</span>
+        </div>
 
-    // normalize fields
-    const eventName =
-      registration?.eventId?.eventName ||
-      registration?.eventId?.title ||
-      registration?.eventName ||
-      "Event";
-    const attendeeName = registration?.name || "Attendee";
-    const prefix = registration?.prefix || "";
-    const regNum =
-      registration?.regNum || `REG-${registration?._id?.toString()?.slice(-6)}`;
-    const registrationCategory =
-      registration?.registrationSlabId?.slabName ||
-      registration?.registrationCategory ||
-      "Attendee";
+        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle,_white_1px,_transparent_1px)] [background-size:20px_20px]" />
+      </div>
 
-    const qrValue = JSON.stringify({ regNum });
-
-    // helper to download data URL
-    const triggerDownload = (dataUrl: string, filename: string) => {
-      const link = document.createElement("a");
-      link.href = dataUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    };
-
-    // Exported functions
-    useImperativeHandle(
-      ref,
-      () => ({
-        downloadPng: async (filename = `badge-${regNum}.png`) => {
-          if (!rootRef.current) return;
-          try {
-            const dataUrl = await toPng(rootRef.current, {
-              quality: 1,
-              pixelRatio: 3,
-              backgroundColor: "#ffffff",
-              width: rootRef.current.scrollWidth,
-              height: rootRef.current.scrollHeight,
-            });
-            triggerDownload(dataUrl, filename);
-          } catch (err) {
-            console.error("downloadPng error:", err);
-            throw err;
-          }
-        },
-
-        downloadSvg: async (filename = `badge-${regNum}.svg`) => {
-          if (!rootRef.current) return;
-          try {
-            const svgString = await toSvg(rootRef.current, {
-              backgroundColor: "#ffffff",
-              width: rootRef.current.scrollWidth,
-              height: rootRef.current.scrollHeight,
-            });
-            const blob = new Blob([svgString], { type: "image/svg+xml" });
-            const url = URL.createObjectURL(blob);
-            triggerDownload(url, filename);
-            URL.revokeObjectURL(url);
-          } catch (err) {
-            console.error("downloadSvg error:", err);
-            throw err;
-          }
-        },
-
-        getPngFile: async (filename = `badge-${regNum}.png`) => {
-          if (!rootRef.current) return null;
-          try {
-            const dataUrl = await toPng(rootRef.current, {
-              quality: 1,
-              pixelRatio: 3,
-              backgroundColor: "#ffffff",
-              width: rootRef.current.scrollWidth,
-              height: rootRef.current.scrollHeight,
-            });
-            const blob = await (await fetch(dataUrl)).blob();
-            return new File([blob], filename, { type: "image/png" });
-          } catch (err) {
-            console.error("getPngFile error:", err);
-            return null;
-          }
-        },
-
-        getSvgString: async () => {
-          if (!rootRef.current) return null;
-          try {
-            const svgString = await toSvg(rootRef.current, {
-              backgroundColor: "#ffffff",
-              width: rootRef.current.scrollWidth,
-              height: rootRef.current.scrollHeight,
-            });
-            return svgString;
-          } catch (err) {
-            console.error("getSvgString error:", err);
-            return null;
-          }
-        },
-      }),
-      [registration]
-    );
-
-    return (
-      <div
-        ref={rootRef}
-        className={`w-full max-w-[420px] bg-white border rounded-lg border-gray-200 mx-auto ${className ?? ""}`}
-        style={{ padding: 20 }}
-      >
-        <div className="flex flex-col items-center">
-          {/* Name */}
-          <h2 className="text-lg font-bold text-gray-900 text-center">
-            {prefix} {attendeeName}
-          </h2>
-          <p className="text-xs text-gray-600 mb-3 text-center">
-            Reg No: <span className="font-mono font-semibold">{regNum}</span>
-          </p>
-
-          {/* QR */}
-          <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm mb-4">
-            <QRCodeSVG value={qrValue} size={180} level="H" includeMargin />
-          </div>
-
-          {/* Event */}
-          <div className="text-center mb-3 w-full">
-            <h3 className="font-semibold text-gray-900 text-base">{eventName}</h3>
-            {/* If you have a helper formatEventDate, caller can pass dates in registration */}
-            <p className="text-xs text-gray-600">Event Dates</p>
-          </div>
-
-          {/* Category */}
-          <div className="w-full">
-            <div className="bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-bold text-center py-2 rounded-xl shadow-lg text-sm">
-              {registrationCategory.toUpperCase()}
-            </div>
-          </div>
-
-          <div className="mt-2 text-xs text-gray-500 text-center w-full">
-            <p>Scan QR code for verification</p>
-          </div>
+      {/* QR */}
+      <div className="flex justify-center mt-5 mb-2">
+        <div className="bg-white p-4 rounded-2xl shadow-lg border">
+          <img src={qrSrc} className="w-[200px] h-[200px]" />
         </div>
       </div>
-    );
-  }
-);
 
-EventBadge.displayName = "EventBadge";
+      {/* Event Info */}
+      <div className="text-center px-6 mt-3">
+        <div className="text-lg font-bold text-gray-900 tracking-wide">
+          {eventName}
+        </div>
+        <div className="text-sm text-gray-500 mt-1">
+          {start} — {end}
+        </div>
+      </div>
 
-export default EventBadge;
+      {/* Role */}
+      <div className="px-6 mt-6">
+        <div className="text-center text-white font-bold py-3 rounded-full bg-gradient-to-r from-blue-700 to-blue-500 tracking-widest text-sm">
+          {role}
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="px-6 mt-6">
+        <div className="border-t border-dashed border-gray-300" />
+      </div>
+
+      {/* Footer */}
+      <div className="text-center text-xs text-gray-500 mt-4 pb-5 px-6">
+        Scan QR code for verification <br />
+        Valid only for event entry
+      </div>
+    </div>
+  );
+}

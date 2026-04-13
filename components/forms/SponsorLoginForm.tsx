@@ -1,5 +1,5 @@
 "use client";
-import { api } from "@/lib/api";
+import { apiRequest } from "@/lib/apiRequest";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +13,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthStore } from "@/stores/authStore";
 import { Eye, EyeOff } from "lucide-react";
+
+interface SponsorLoginResponse {
+  success: boolean;
+  message: string;
+  accessToken: string;
+  data: {
+    id: string;
+    sponsorName: string;
+    email: string;
+  };
+}
 
 export function SponsorLoginForm() {
   const router = useRouter();
@@ -31,34 +42,42 @@ export function SponsorLoginForm() {
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    setError("");
-    setIsLoading(true);
+  setError("");
+  setIsLoading(true);
 
-    try {
-      const json = await api("/sponsor/login", {
-        method: "POST",
-        body: JSON.stringify({
-          email: data.email,
-          password: data.password,
-        }),
-      });
+  try {
+    await apiRequest<
+      { email: string; password: string },
+      SponsorLoginResponse
+    >({
+      endpoint: "/api/sponsors/login", // ✅ correct endpoint
+      method: "POST",
+      body: {
+        email: data.email,
+        password: data.password,
+      },
 
-      // Backend now sets httpOnly cookies → no need to save token
-      // Save user info in Zustand
-      setUser({
-        id: json?.data?.id,
-        sponsorName: json?.data?.sponsorName,
-        email: json?.data?.email,
-        role: "sponsor",
-      });
+      onSuccess: (json) => {
+        // ✅ store token (if NOT using httpOnly cookies)
+        localStorage.setItem("token", json.accessToken);
 
-      router.replace("/sponsor/events");
-    } catch (err: any) {
-      setError(err.message || "Login failed");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+        // ✅ normalize user (IMPORTANT)
+        setUser({
+          id: json.data.id,
+          name: json.data.sponsorName, // 🔥 normalize
+          email: json.data.email,
+          role: "sponsor",
+        });
+
+        router.replace("/events");
+      },
+    });
+  } catch (err: any) {
+    setError(err.message || "Login failed");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <div className={cn("flex flex-col gap-6")}>

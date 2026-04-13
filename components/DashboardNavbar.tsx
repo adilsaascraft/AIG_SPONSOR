@@ -13,7 +13,7 @@ import {
   LogOut,
 } from "lucide-react";
 
-import { api } from "@/lib/api";
+import { apiRequest } from "@/lib/apiRequest";
 
 import {
   DropdownMenu,
@@ -95,18 +95,34 @@ export default function DashboardNavbar() {
 
   // Logout
   const handleLogout = async () => {
-    setLoading(true);
-    try {
-      await api("/logout", { method: "POST" });
-      localStorage.removeItem("token");
-      localStorage.removeItem("selectedEvent");
-      globalMutate(() => true, undefined, { revalidate: false });
-      setLogoutDialogOpen(false);
-      router.push("/");
-    } finally {
-      setLoading(false);
-    }
-  };
+  setLoading(true);
+
+  try {
+    await apiRequest<null, { success: boolean; message: string }>({
+      endpoint: "/api/sponsors/logout",
+      method: "POST",
+
+      onSuccess: () => {
+        // ✅ Clear storage
+        localStorage.removeItem("token");
+
+        // ✅ Clear SWR cache
+        globalMutate(() => true, undefined, { revalidate: false });
+
+        // ✅ UI updates
+      
+        setLogoutDialogOpen(false);
+
+        router.push("/login");
+      },
+    });
+  } catch (err: any) {
+    console.error("Logout failed:", err.message);
+    alert(err.message || "Logout failed");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <header

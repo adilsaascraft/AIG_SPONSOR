@@ -1,7 +1,6 @@
 // lib/fetcher.ts
-import { fetchWithAuth } from "./fetchWithAuth"
+import { fetchClient } from './fetchClient'
 export const fetcher = async (url: string) => {
-  const res = await fetchWithAuth(url)
-  if (!res.ok) throw new Error("Failed to fetch")
+  const res = await fetchClient(url)
   return res.json()
 }

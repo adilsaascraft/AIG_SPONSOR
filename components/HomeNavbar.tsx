@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { api } from '@/lib/api'
+import { apiRequest } from '@/lib/apiRequest'
 import { HelpCircle,Mail, Phone } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -23,22 +23,34 @@ export default function HomeNavbar() {
   }, [])
 
   const handleLogout = async () => {
-    setLoading(true)
-    try {
-      await api("/logout", { method: "POST" })
-      localStorage.removeItem("token")
-      localStorage.removeItem("selectedEvent")
-      globalMutate(() => true, undefined, { revalidate: false })
-      setIsLoggedIn(false)
-      setLogoutDialogOpen(false)
-      router.push("/login")
-    } catch (err: any) {
-      console.error("Logout failed:", err.message)
-      alert(err.message || "Logout failed")
-    } finally {
-      setLoading(false)
-    }
+  setLoading(true);
+
+  try {
+    await apiRequest<null, { success: boolean; message: string }>({
+      endpoint: "/api/sponsors/logout",
+      method: "POST",
+
+      onSuccess: () => {
+        // ✅ Clear storage
+        localStorage.removeItem("token");
+
+        // ✅ Clear SWR cache
+        globalMutate(() => true, undefined, { revalidate: false });
+
+        // ✅ UI updates
+        setIsLoggedIn(false);
+        setLogoutDialogOpen(false);
+
+        router.push("/login");
+      },
+    });
+  } catch (err: any) {
+    console.error("Logout failed:", err.message);
+    alert(err.message || "Logout failed");
+  } finally {
+    setLoading(false);
   }
+};
 
   // const isActive = (path: string) => pathname === path
 
