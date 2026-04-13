@@ -20,7 +20,7 @@ import {
   SelectContent,
   SelectItem
 } from "@/components/ui/select";
-import EventBadge from "@/components/EventBadge";
+import EventBadge from "@/components/Badge";
 import { createRoot } from "react-dom/client";
 
 
