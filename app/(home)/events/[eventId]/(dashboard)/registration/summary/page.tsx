@@ -35,7 +35,7 @@ function getHiddenContainer() {
       position: "fixed",
       top: "-9999px",
       left: "-9999px",
-      display: "inline-block", // ✅ FIX
+      display: "inline-block",
       opacity: "0",
       pointerEvents: "none",
       zIndex: "-99999",
