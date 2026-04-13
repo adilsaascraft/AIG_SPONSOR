@@ -5,11 +5,13 @@ import React, { InputHTMLAttributes } from "react";
 interface InputWithIconProps extends InputHTMLAttributes<HTMLInputElement> {
   icon?: React.ReactNode;
   iconPosition?: "left" | "right";
+  rightElement?: React.ReactNode;
 }
 
 const InputWithIcon: React.FC<InputWithIconProps> = ({
   icon,
   iconPosition = "left",
+  rightElement,
   className,
   ...props
 }) => {

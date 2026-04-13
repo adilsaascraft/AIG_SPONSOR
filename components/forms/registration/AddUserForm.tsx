@@ -45,7 +45,7 @@ import { useWatch } from 'react-hook-form'
    🔁 Reusable Components
 ========================= */
 
-const TextField = memo(({ control, name, label, icon, placeholder, ...props }: any) => (
+const TextField = memo(({ control, name, label, icon, placeholder, rightElement, ...props }: any) => (
   <FormField
     control={control}
     name={name}
@@ -106,6 +106,7 @@ type AddUserFormProps = {
 export default function AddUserForm({ onSave }: AddUserFormProps) {
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const form = useForm<UserFormValues>({
     resolver: zodResolver(UserFormSchema),
@@ -245,31 +246,33 @@ export default function AddUserForm({ onSave }: AddUserFormProps) {
               label="Password *"
               icon={<FaLock />}
               type={showPassword ? "text" : "password"}
+              rightElement={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(p => !p)}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  👁️
+                </button>
+              }
             />
-
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setShowPassword(prev => !prev)}
-            >
-              {showPassword ? "Hide" : "Show"}
-            </Button>
 
             <TextField
               control={form.control}
               name="confirmPassword"
               label="Confirm Password *"
               icon={<FaLock />}
-              type="password"
+              type={showConfirmPassword ? "text" : "password"}
+              rightElement={
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(p => !p)}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  👁️
+                </button>
+              }
             />
-
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setShowPassword(prev => !prev)}
-            >
-              {showPassword ? "Hide" : "Show"}
-            </Button>
 
             <FormField
               control={form.control}
