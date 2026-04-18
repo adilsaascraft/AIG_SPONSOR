@@ -36,9 +36,6 @@ export const EventRegistrationFormSchema = z.object({
   mciNumber: z.string().optional(),
   mciState: z.string().optional(),
 
-  // 🔹 Event Specific
-  mealPreference: z.string().min(1, "Meal preference is required"),
-
   // 🔹 Dynamic Fields
   dynamic: z.record(z.string(), z.any()),
 

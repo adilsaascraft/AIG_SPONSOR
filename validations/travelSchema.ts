@@ -1,8 +1,12 @@
 import { z } from "zod";
 //All Travel Form
 
+// Common validators
+const dateRegex = /^\d{2}\/\d{2}\/\d{4}$/;
+const timeRegex = /^(0[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$/i;
+
 export const AllTravelSchema = z.object({
-  _id: z.string().optional(), // For edit mode
+  _id: z.string().optional(),
 
   eventId: z.string().min(1, "Event ID is required."),
 
@@ -14,35 +18,55 @@ export const AllTravelSchema = z.object({
     .string()
     .min(1, "Travel Agent ID is required."),
 
-  pickupPoint: z
+  // ========================
+  // ARRIVAL
+  // ========================
+  arrivalPickupPoint: z
     .string()
-    .min(1, "Pickup point is required."),
+    .min(1, "Arrival pickup point is required."),
 
-  pickupPointType: z
+  arrivalPickupPointType: z
     .string()
-    .min(1, "Pickup point type is required."),
+    .min(1, "Arrival pickup point type is required."),
 
-  date: z
+  arrivalPickupDate: z
     .string()
-    .min(1, "Date is required.")
-    // Optional: Validate DD/MM/YYYY format
-    .regex(
-      /^\d{2}\/\d{2}\/\d{4}$/,
-      "Date must be in DD/MM/YYYY format."
-    ),
+    .min(1, "Arrival pickup date is required.")
+    .regex(dateRegex, "Date must be in DD/MM/YYYY format."),
 
-  time: z
+  arrivalPickupTime: z
     .string()
-    .min(1, "Time is required.")
-    // Optional: Validate 12-hour format with AM/PM
-    .regex(
-      /^(0[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$/i,
-      "Time must be in hh:mm AM/PM format."
-    ),
+    .min(1, "Arrival pickup time is required.")
+    .regex(timeRegex, "Time must be in hh:mm AM/PM format."),
 
-  dropPoint: z
+  arrivalDropOffPoint: z
     .string()
-    .min(1, "Drop off point is required."),
+    .min(1, "Arrival drop off point is required."),
+
+  // ========================
+  // DEPARTURE
+  // ========================
+  departurePickupPoint: z
+    .string()
+    .min(1, "Departure pickup point is required."),
+
+  departurePickupPointType: z
+    .string()
+    .min(1, "Departure pickup point type is required."),
+
+  departurePickupDate: z
+    .string()
+    .min(1, "Departure pickup date is required.")
+    .regex(dateRegex, "Date must be in DD/MM/YYYY format."),
+
+  departurePickupTime: z
+    .string()
+    .min(1, "Departure pickup time is required.")
+    .regex(timeRegex, "Time must be in hh:mm AM/PM format."),
+
+  departureDropOffPoint: z
+    .string()
+    .min(1, "Departure drop off point is required."),
 });
 
 export type AllTravelValues = z.infer<typeof AllTravelSchema>;

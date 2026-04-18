@@ -231,40 +231,6 @@ export default function ConferenceRegistrationClient({
     { accessorKey: "city", header: "City" },
     { accessorKey: "state", header: "State" },
     { accessorKey: "country", header: "Country" },
-    { accessorKey: "mealPreference", header: "Meal Preference" },
-    {
-      accessorKey: "registrationSlabId.amount",
-      header: "Amount Paid",
-      cell: ({ row }) => (
-        <span
-          className={`font-semibold ${row.original.registrationSlabId?.amount > 0 ? "text-green-800" : "text-blue-700"
-            }`}
-        >
-          ₹ {row.original.registrationSlabId?.amount || 0}
-        </span>
-      ),
-    },
-    {
-      id: "actions",
-      header: "Actions",
-      cell: ({ row }) => {
-        const reg = row.original;
-        return (
-          <div className="flex items-center gap-2">
-            {/* EDIT BUTTON (new) */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleEdit(reg)}
-              className="flex items-center gap-2"
-            >
-              <Edit size={14} />
-              Edit
-            </Button>
-          </div>
-        );
-      },
-    },
   ];
 
   // Loading & error

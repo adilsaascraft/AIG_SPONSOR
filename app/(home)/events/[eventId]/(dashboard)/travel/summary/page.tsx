@@ -66,110 +66,136 @@ export default function TravelPage() {
     });
   }, [travels, selectedMonth, selectedYear]);
 
-  // ---------------- COLUMNS ----------------
-  const columns: ColumnDef<any>[] = [
-    {
-      id: "select",
-      header: ({ table }) => (
-        <Checkbox
-          checked={table.getIsAllPageRowsSelected()}
-          onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(v) => row.toggleSelected(!!v)}
-        />
-      ),
-    },
+const columns: ColumnDef<any>[] = [
+  // ✅ SELECT
+  {
+    id: "select",
+    header: ({ table }) => (
+      <Checkbox
+        checked={table.getIsAllPageRowsSelected()}
+        onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getIsSelected()}
+        onCheckedChange={(v) => row.toggleSelected(!!v)}
+      />
+    ),
+  },
 
-    // 👤 USER DETAILS
-    {
-      header: "Traveller",
-      cell: ({ row }) => {
-        const r = row.original.eventRegistrationId;
-        return (
-          <div>
-            <div className="font-semibold">
-              {r?.prefix} {r?.name}
-            </div>
-            <div className="text-sm text-gray-500">{r?.gender}</div>
-          </div>
-        );
-      },
-    },
+  // 👤 TRAVELLER
+  {
+    header: "Traveller",
+    cell: ({ row }) => {
+      const r = row.original.eventRegistrationId;
 
-    // 📧 CONTACT
-    {
-      header: "Contact",
-      cell: ({ row }) => {
-        const r = row.original.eventRegistrationId;
-        return (
-          <div>
-            <div className="font-medium">{r?.email}</div>
-            <div className="text-sm text-gray-500">{r?.mobile}</div>
-          </div>
-        );
-      },
-    },
-
-    // 🏢 AGENT
-    {
-      header: "Travel Agent",
-      cell: ({ row }) => {
-        const a = row.original.travelAgentId;
-        return (
-          <div>
-            <div className="font-semibold">{a?.agentName}</div>
-            <div className="text-sm text-gray-500">{a?.company}</div>
-          </div>
-        );
-      },
-    },
-
-    // 📞 AGENT CONTACT
-    {
-      header: "Agent Contact",
-      cell: ({ row }) => {
-        const a = row.original.travelAgentId;
-        return (
-          <div>
-            <div>{a?.email}</div>
-            <div className="text-sm text-gray-500">{a?.mobile}</div>
-          </div>
-        );
-      },
-    },
-
-    // 📍 TRAVEL INFO
-    {
-      header: "Pickup",
-      cell: ({ row }) => (
+      return (
         <div>
-          <div className="font-medium">{row.original.pickupPoint}</div>
+          <div className="font-semibold">
+            {r?.prefix} {r?.name}{" "}
+          </div>
+          <div className="text-sm text-gray-500">{r?.gender}</div>
+        </div>
+      );
+    },
+  },
+
+  // 📧 CONTACT
+  {
+    header: "Contact",
+    cell: ({ row }) => {
+      const r = row.original.eventRegistrationId;
+
+      return (
+        <div>
+          <div className="font-medium">{r?.email}</div>
+          <div className="text-sm text-gray-500">{r?.mobile}</div>
+        </div>
+      );
+    },
+  },
+
+  // 🏢 AGENT
+  {
+    header: "Travel Agent",
+    cell: ({ row }) => {
+      const a = row.original.travelAgentId;
+
+      return (
+        <div>
+          <div className="font-semibold">{a?.agentName}</div>
+          <div className="text-sm text-gray-500">{a?.company}</div>
+        </div>
+      );
+    },
+  },
+
+  // 📞 AGENT CONTACT
+  {
+    header: "Agent Contact",
+    cell: ({ row }) => {
+      const a = row.original.travelAgentId;
+
+      return (
+        <div>
+          <div>{a?.email}</div>
+          <div className="text-sm text-gray-500">{a?.mobile}</div>
+        </div>
+      );
+    },
+  },
+
+  // 🟦 ARRIVAL (COMPACT BLOCK)
+  {
+    header: "Arrival",
+    cell: ({ row }) => {
+      const d = row.original;
+
+      return (
+        <div className="space-y-1">
+          <div className="font-medium">
+            {d.arrivalPickupPoint}
+          </div>
           <div className="text-sm text-gray-500">
-            {row.original.pickupPointType}
+            {d.arrivalPickupPointType}
+          </div>
+          <div className="text-sm">
+            {d.arrivalPickupDate} • {d.arrivalPickupTime}
+          </div>
+          <div className="text-xs text-gray-500">
+            → {d.arrivalDropOffPoint}
           </div>
         </div>
-      ),
+      );
     },
+  },
 
-    {
-      accessorKey: "dropPoint",
-      header: sortableHeader("Drop"),
-    },
+  // 🟩 DEPARTURE (COMPACT BLOCK)
+  {
+    header: "Departure",
+    cell: ({ row }) => {
+      const d = row.original;
 
-    {
-      header: "Travel Time",
-      cell: ({ row }) => (
-        <div>
-          <div>{row.original.date}</div>
-          <div className="text-sm text-gray-500">{row.original.time}</div>
+      return (
+        <div className="space-y-1">
+          <div className="font-medium">
+            {d.departurePickupPoint}
+          </div>
+          <div className="text-sm text-gray-500">
+            {d.departurePickupPointType}
+          </div>
+          <div className="text-sm">
+            {d.departurePickupDate} • {d.departurePickupTime}
+          </div>
+          <div className="text-xs text-gray-500">
+            → {d.departureDropOffPoint}
+          </div>
         </div>
-      ),
+      );
     },
-  ];
+  },
+];
 
   return (
     <div className="p-4">

@@ -108,7 +108,6 @@ export default function AddEventRegistrationForm({
       mciRegistered: "no",
       mciNumber: "",
       mciState: "",
-      mealPreference: "",
       address: "",
       country: "",
       state: "",
@@ -120,41 +119,7 @@ export default function AddEventRegistrationForm({
       ...(defaultValues || {}),
     },
   });
-
-  /* ========================================================= */
-  /* 🔹 MEAL PREFERENCES */
-  /* ========================================================= */
-
-  const [mealList, setMealList] = useState<any[]>([]);
-  const [mealLoading, setMealLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    const loadMealPreferences = async () => {
-      try {
-        setMealLoading(true);
-        const token = localStorage.getItem("token");
-
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/meal-preferences/active`,
-          {
-            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-          }
-        );
-
-        const json = await res.json();
-        if (res.ok && json?.success) {
-          setMealList(json.data || []);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setMealLoading(false);
-      }
-    };
-
-    loadMealPreferences();
-  }, [eventId]);
 
   /* ========================================================= */
   /* 🔹 PREFILL */
@@ -250,8 +215,6 @@ export default function AddEventRegistrationForm({
           <div className="space-y-4">
             <StaticRegistrationForm
               form={form}
-              mealList={mealList}
-              mealLoading={mealLoading}
               mode={mode}
               disableEmail={disableEmail}
             />

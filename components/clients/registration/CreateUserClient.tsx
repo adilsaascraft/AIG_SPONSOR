@@ -103,7 +103,7 @@ export default function UserClient() {
     <div className="bg-background text-foreground">
       {/* Header */}
       <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold">New Users</h1>
+        <h1 className="text-2xl font-bold">User Created By Sponsor ({data?.count ?? 0})</h1>
 
         <div className="flex gap-2">
           {/* CSV Export */}

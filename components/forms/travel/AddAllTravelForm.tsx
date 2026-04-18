@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import {
-zodResolver,
+  zodResolver,
   useForm,
   Form,
   FormControl,
@@ -81,15 +81,25 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
 
   // Map defaults for RHF (ensure we supply only ids for dropdowns)
   const mappedDefaults = useMemo(() => {
-    const base: Partial<AllTravelValues & { status?: string }> = {
-      eventId: eventId,
+    const base: AllTravelValues = {
+      eventId,
       eventRegistrationId: "",
       travelAgentId: "",
-      pickupPoint: "",
-      pickupPointType: "",
-      date: "",
-      time: "",
-      dropPoint: "",
+
+      // Arrival
+      arrivalPickupPoint: "",
+      arrivalPickupPointType: "",
+      arrivalPickupDate: "",
+      arrivalPickupTime: "",
+      arrivalDropOffPoint: "",
+
+      // Departure
+      departurePickupPoint: "",
+      departurePickupPointType: "",
+      departurePickupDate: "",
+      departurePickupTime: "",
+      departureDropOffPoint: "",
+
       _id: defaultValues?._id ?? undefined,
     };
 
@@ -97,18 +107,30 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
 
     return {
       ...base,
+
       eventRegistrationId:
         defaultValues.eventRegistrationId?._id ??
         defaultValues.eventRegistrationId ??
         "",
+
       travelAgentId:
-        defaultValues.travelAgentId?._id ?? defaultValues.travelAgentId ?? "",
-      pickupPoint: defaultValues.pickupPoint ?? "",
-      pickupPointType: defaultValues.pickupPointType ?? "",
-      date: defaultValues.date ?? "",
-      time: defaultValues.time ?? "",
-      dropPoint: defaultValues.dropPoint ?? "",
-      _id: defaultValues._id ?? undefined,
+        defaultValues.travelAgentId?._id ??
+        defaultValues.travelAgentId ??
+        "",
+
+      // Arrival
+      arrivalPickupPoint: defaultValues.arrivalPickupPoint ?? "",
+      arrivalPickupPointType: defaultValues.arrivalPickupPointType ?? "",
+      arrivalPickupDate: defaultValues.arrivalPickupDate ?? "",
+      arrivalPickupTime: defaultValues.arrivalPickupTime ?? "",
+      arrivalDropOffPoint: defaultValues.arrivalDropOffPoint ?? "",
+
+      // Departure
+      departurePickupPoint: defaultValues.departurePickupPoint ?? "",
+      departurePickupPointType: defaultValues.departurePickupPointType ?? "",
+      departurePickupDate: defaultValues.departurePickupDate ?? "",
+      departurePickupTime: defaultValues.departurePickupTime ?? "",
+      departureDropOffPoint: defaultValues.departureDropOffPoint ?? "",
     };
   }, [defaultValues, eventId]);
 
@@ -167,11 +189,18 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
         eventId,
         eventRegistrationId: data.eventRegistrationId,
         travelAgentId: data.travelAgentId,
-        pickupPoint: data.pickupPoint,
-        pickupPointType: data.pickupPointType,
-        date: data.date, // expect DD/MM/YYYY from CustomDatePicker
-        time: data.time, // expect hh:mm AM/PM from CustomTimePicker
-        dropPoint: data.dropPoint,
+
+        arrivalPickupPoint: data.arrivalPickupPoint,
+        arrivalPickupPointType: data.arrivalPickupPointType,
+        arrivalPickupDate: data.arrivalPickupDate,
+        arrivalPickupTime: data.arrivalPickupTime,
+        arrivalDropOffPoint: data.arrivalDropOffPoint,
+
+        departurePickupPoint: data.departurePickupPoint,
+        departurePickupPointType: data.departurePickupPointType,
+        departurePickupDate: data.departurePickupDate,
+        departurePickupTime: data.departurePickupTime,
+        departureDropOffPoint: data.departureDropOffPoint,
       };
 
       let res;
@@ -223,30 +252,30 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
         <Form {...form}>
           <form id="travel-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-4">
             <FormField
-  control={form.control}
-  name="eventRegistrationId"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Delegate *</FormLabel>
+              control={form.control}
+              name="eventRegistrationId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Delegate *</FormLabel>
 
-      <Popover open={openReg} onOpenChange={setOpenReg}>
-        <PopoverTrigger asChild>
-          <FormControl>
-            <Button
-              variant="outline"
-              role="combobox"
-              className={`w-full justify-between ${!field.value ? "text-muted-foreground" : ""}`}
-            >
-              {field.value ? registrationLabel(field.value) : "Select delegate"}
-              <ChevronsUpDown className="ml-2 opacity-50" />
-            </Button>
-          </FormControl>
-        </PopoverTrigger>
+                  <Popover open={openReg} onOpenChange={setOpenReg}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className={`w-full justify-between ${!field.value ? "text-muted-foreground" : ""}`}
+                        >
+                          {field.value ? registrationLabel(field.value) : "Select delegate"}
+                          <ChevronsUpDown className="ml-2 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
 
-        <PopoverContent 
-          align="start"
-          side="bottom"
-          className="
+                    <PopoverContent
+                      align="start"
+                      side="bottom"
+                      className="
             w-[var(--radix-popover-trigger-width)] 
             p-0 
             max-h-[50vh] 
@@ -254,105 +283,64 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
             md:max-h-[35vh] 
             overflow-y-auto
           "
-        >
-          <Command>
-            <CommandInput placeholder="Search delegate..." />
-
-            <CommandList className="max-h-full">
-              <CommandEmpty>No delegate found.</CommandEmpty>
-
-              <CommandGroup>
-                {registrations.map((r) => {
-                  const label = `${r.prefix ? r.prefix + " " : ""}${r.name}`;
-
-                  return (
-                    <CommandItem
-                      key={r._id}
-                      value={label}
-                      onSelect={() => {
-                        form.setValue("eventRegistrationId", r._id);
-                        setOpenReg(false);
-                      }}
                     >
-                      <div className="flex items-center justify-between w-full">
-                        <div>{label}</div>
-                        {field.value === r._id && <Check className="opacity-100" />}
-                      </div>
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
+                      <Command>
+                        <CommandInput placeholder="Search delegate..." />
 
-      <FormMessage />
-    </FormItem>
-  )}
-/>
+                        <CommandList className="max-h-full">
+                          <CommandEmpty>No delegate found.</CommandEmpty>
 
+                          <CommandGroup>
+                            {registrations.map((r) => {
+                              const label = `${r.prefix ? r.prefix + " " : ""}${r.name}`;
+                              const mobile = r.mobile || "";
 
-            {/* Pickup Point */}
-            <FormField
-              control={form.control}
-              name="pickupPoint"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Pickup Point *</FormLabel>
-                  <FormControl>
-                    <InputWithIcon {...field} placeholder="Enter pickup point. e.g RGIA Shamshabad" icon={<FaMap />} />
-                  </FormControl>
+                              return (
+                                <CommandItem
+                                  key={r._id}
+                                  value={`${label} ${mobile}`} // ✅ SEARCH KEY
+                                  onSelect={() => {
+                                    form.setValue("eventRegistrationId", r._id);
+                                    setOpenReg(false);
+                                  }}
+                                >
+                                  <div className="flex items-center justify-between w-full">
+
+                                    {/* UI */}
+                                    <div className="flex flex-col">
+                                      <span>{label}</span>
+                                      {mobile && (
+                                        <span className="text-xs text-gray-500">{mobile}</span>
+                                      )}
+                                    </div>
+
+                                    {field.value === r._id && <Check className="opacity-100" />}
+                                  </div>
+                                </CommandItem>
+                              );
+                            })}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Pickup Point Type */}
-                       <FormField
-                         control={form.control}
-                         name="pickupPointType"
-                         render={({ field }) => (
-                           <FormItem>
-                             <FormLabel>Pickup Point Type *</FormLabel>
-                             <Select onValueChange={field.onChange} value={field.value}>
-                               <FormControl>
-                                 <SelectTrigger className="w-full p-3">
-                                   <SelectValue placeholder="Select pickup point type" />
-                                 </SelectTrigger>
-                               </FormControl>
-                               <SelectContent>
-                                 {pickupPointType.map((s) => (
-                                   <SelectItem key={s.value} value={s.value}>
-                                     {s.label}
-                                   </SelectItem>
-                                 ))}
-                               </SelectContent>
-                             </Select>
-                             <FormMessage />
-                           </FormItem>
-                         )}
-                       />
 
-            {/* Start Date + Time */}
-                        <div className="flex flex-col sm:flex-row gap-4 w-full">
-                          <CustomDatePicker name="date" label="Pickup Date *" />
-                          <div className="w-full sm:w-1/2">
-                            <CustomTimePicker name="time" label="Pickup Time *" />
-                          </div>
-                        </div>
-            
-        
+            <h3 className="text-lg font-semibold mt-4">Arrival Details</h3>
 
-            {/* Drop Point */}
             <FormField
               control={form.control}
-              name="dropPoint"
+              name="arrivalPickupPoint"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Drop-Off Point *</FormLabel>
+                  <FormLabel>Arrival Pickup Point *</FormLabel>
                   <FormControl>
-                    <InputWithIcon {...field} placeholder="Enter drop off point" icon={<FaMap />} />
+                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Arrival Pickup Point" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -360,30 +348,135 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
             />
 
             <FormField
-  control={form.control}
-  name="travelAgentId"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Travel Agent *</FormLabel>
+              control={form.control}
+              name="arrivalPickupPointType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Arrival Pickup Type *</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="w-full p-3">
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {pickupPointType.map((s) => (
+                        <SelectItem key={s.value} value={s.value}>
+                          {s.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-      <Popover open={openAgent} onOpenChange={setOpenAgent}>
-        <PopoverTrigger asChild>
-          <FormControl>
-            <Button
-              variant="outline"
-              role="combobox"
-              className={`w-full justify-between ${!field.value ? "text-muted-foreground" : ""}`}
-            >
-              {field.value ? agentLabel(field.value) : "Select travel agent"}
-              <ChevronsUpDown className="ml-2 opacity-50" />
-            </Button>
-          </FormControl>
-        </PopoverTrigger>
+            <div className="flex gap-4">
+              <CustomDatePicker name="arrivalPickupDate" label="Arrival Date *" />
+              <CustomTimePicker name="arrivalPickupTime" label="Arrival Time *" />
+            </div>
 
-        <PopoverContent 
-          align="start"
-          side="bottom"
-          className="
+            <FormField
+              control={form.control}
+              name="arrivalDropOffPoint"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Arrival Drop Point *</FormLabel>
+                  <FormControl>
+                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Arrival Drop Point" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <h3 className="text-lg font-semibold mt-6">Departure Details</h3>
+
+            <FormField
+              control={form.control}
+              name="departurePickupPoint"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Departure Pickup Point *</FormLabel>
+                  <FormControl>
+                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Departure Pickup Point" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="departurePickupPointType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Departure Pickup Type *</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="w-full p-3">
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {pickupPointType.map((s) => (
+                        <SelectItem key={s.value} value={s.value}>
+                          {s.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex gap-4">
+              <CustomDatePicker name="departurePickupDate" label="Departure Date *" />
+              <CustomTimePicker name="departurePickupTime" label="Departure Time *" />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="departureDropOffPoint"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Departure Drop Point *</FormLabel>
+                  <FormControl>
+                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Departure Drop Point"/>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+
+            <FormField
+              control={form.control}
+              name="travelAgentId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Travel Agent *</FormLabel>
+
+                  <Popover open={openAgent} onOpenChange={setOpenAgent}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className={`w-full justify-between ${!field.value ? "text-muted-foreground" : ""}`}
+                        >
+                          {field.value ? agentLabel(field.value) : "Select travel agent"}
+                          <ChevronsUpDown className="ml-2 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+
+                    <PopoverContent
+                      align="start"
+                      side="bottom"
+                      className="
             w-[var(--radix-popover-trigger-width)] 
             p-0 
             max-h-[50vh] 
@@ -391,43 +484,43 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
             md:max-h-[35vh] 
             overflow-y-auto
           "
-        >
-          <Command>
-            <CommandInput placeholder="Search travel agent..." />
-
-            <CommandList>
-              <CommandEmpty>No agent found.</CommandEmpty>
-
-              <CommandGroup>
-                {agents.map((a) => {
-                  const label = `${a.agentName}${a.company ? ` (${a.company})` : ""}`;
-
-                  return (
-                    <CommandItem
-                      key={a._id}
-                      value={label}
-                      onSelect={() => {
-                        form.setValue("travelAgentId", a._id);
-                        setOpenAgent(false);
-                      }}
                     >
-                      <div className="flex items-center justify-between w-full">
-                        <div>{label}</div>
-                        {field.value === a._id && <Check className="opacity-100" />}
-                      </div>
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
+                      <Command>
+                        <CommandInput placeholder="Search travel agent..." />
 
-      <FormMessage />
-    </FormItem>
-  )}
-/>
+                        <CommandList>
+                          <CommandEmpty>No agent found.</CommandEmpty>
+
+                          <CommandGroup>
+                            {agents.map((a) => {
+                              const label = `${a.agentName}${a.company ? ` (${a.company})` : ""}`;
+
+                              return (
+                                <CommandItem
+                                  key={a._id}
+                                  value={label}
+                                  onSelect={() => {
+                                    form.setValue("travelAgentId", a._id);
+                                    setOpenAgent(false);
+                                  }}
+                                >
+                                  <div className="flex items-center justify-between w-full">
+                                    <div>{label}</div>
+                                    {field.value === a._id && <Check className="opacity-100" />}
+                                  </div>
+                                </CommandItem>
+                              );
+                            })}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </form>
         </Form>
       </div>

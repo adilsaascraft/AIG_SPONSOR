@@ -21,16 +21,12 @@ import { EventRegistrationFormValues } from "@/validations/registrationSchema";
 
 interface Props {
   form: UseFormReturn<EventRegistrationFormValues>;
-  mealList: { _id: string; mealName: string }[];
-  mealLoading: boolean;
   mode?: "create" | "edit";
   disableEmail?: boolean;
 }
 
 export default function StaticRegistrationForm({
   form,
-  mealList,
-  mealLoading,
   mode,
   disableEmail,
 }: Props) {
@@ -234,38 +230,7 @@ export default function StaticRegistrationForm({
           </FormItem>
         )}
       />
-
-      {/* Meal Preference */}
-      <FormField
-        control={form.control}
-        name="mealPreference"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Meal Preferences *</FormLabel>
-            <FormControl>
-              <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger className="w-full p-3">
-                  <SelectValue placeholder="Select Meal Preference" />
-                </SelectTrigger>
-                <SelectContent>
-                  {mealList.length === 0 && !mealLoading && (
-                    <SelectItem value="none" disabled>
-                      No meal options available
-                    </SelectItem>
-                  )}
-                  {mealList.map((meal) => (
-                    <SelectItem key={meal._id} value={meal.mealName}>
-                      {meal.mealName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
+      
       {/* Address */}
       <FormField
         control={form.control}

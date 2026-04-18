@@ -204,7 +204,7 @@ export default function RegistrationSummaryPage() {
     {
       accessorKey: "registrationSlabId.slabName",
       header: "Category",
-      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Other"}</span>,
+      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Sponsor"}</span>,
     },
     {
       accessorKey: "email",
