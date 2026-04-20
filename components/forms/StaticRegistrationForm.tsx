@@ -55,10 +55,10 @@ export default function StaticRegistrationForm({
         render={({ field }) => (
           <FormItem>
             <FormLabel>
-              Full Name * (As to appear on badge & certificate)
+              Attendee Name * (As to appear on badge & certificate)
             </FormLabel>
             <FormControl>
-              <Input placeholder="Enter full name" {...field} />
+              <Input placeholder="Enter attendee name" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>

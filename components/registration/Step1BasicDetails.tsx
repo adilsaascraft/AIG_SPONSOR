@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 // ✅ Schema for validation
 const schema = z.object({
   prefix: z.string().optional(),
-  fullName: z.string().min(1, "Full Name is required"),
+  fullName: z.string().min(1, "Attendee Name is required"),
   phone: z.string().min(10, "Phone is required"),
   email: z.string().email("Invalid email"),
   affiliation: z.string().optional(),
@@ -102,7 +102,7 @@ export default function Step1BasicDetails({ onNext }: { onNext: () => void }) {
         </div>
 
         <div className="space-y-1.5">
-          <Label>Full Name</Label>
+          <Label>Attendee Name</Label>
           <Input {...register("fullName")} />
           {errors.fullName && (
             <p className="text-sm text-red-600">{errors.fullName.message}</p>

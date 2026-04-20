@@ -66,7 +66,7 @@ const columns: ColumnDef<any>[] = [
 
   // 1️⃣ Full Name
   {
-    header: sortableHeader("Full Name"),
+    header: sortableHeader("Attendee Name"),
     accessorKey: "eventRegistrationId.name",
     cell: ({ row }) => {
       const reg = getReg(row);

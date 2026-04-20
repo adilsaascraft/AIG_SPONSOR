@@ -77,7 +77,7 @@ export default function UserClient() {
     },
     {
       accessorKey: "fullName",
-      header: sortableHeader("Full Name"),
+      header: sortableHeader("Attendee Name"),
       cell: ({ row }) => {
         const prefix = row.original.prefix || "";
         const name = row.original.name || "";

@@ -1,5 +1,4 @@
 import {
-  Home,
   Users,
   LucideIcon,
   FileText,
@@ -18,12 +17,6 @@ const sideTabs: SideTab[] = [
     name: 'Home',
     icon: ArrowLeftIcon,
     baseUrl: '',
-    subtabs: [],
-  },
-  {
-    name: 'Dashboard',
-    icon: Home,
-    baseUrl: 'dashboard',
     subtabs: [],
   },
   {
@@ -57,15 +50,6 @@ const sideTabs: SideTab[] = [
       { name: 'Travel Desk Support', icon: FileText },
     ],
   },
-  // {
-  //   name: 'Reports',
-  //   icon: Users,
-  //   baseUrl: 'reports',
-  //   subtabs: [
-  //     { name: 'Summary', icon: BookOpen },
-  //     { name: 'All Reports', icon: FileText },
-  //   ],
-  // },
 ];
 
 export default sideTabs;

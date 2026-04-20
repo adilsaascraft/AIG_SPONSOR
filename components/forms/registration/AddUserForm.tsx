@@ -182,7 +182,7 @@ export default function AddUserForm({ onSave }: AddUserFormProps) {
             className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3"
           >
             <TextField control={form.control} name="prefix" label="Prefix *" icon={<FaIdBadge />} placeholder="Mr / Ms / Dr / Prof" />
-            <TextField control={form.control} name="name" label="Full Name *" icon={<FaUser />} placeholder="Type full name" />
+            <TextField control={form.control} name="name" label="Attendee Name *" icon={<FaUser />} placeholder="Type attendee name" />
             <TextField control={form.control} name="email" label="Email *" icon={<FaEnvelope />} placeholder="Type valid email address" />
 
             <TextField control={form.control} name="mobile" label="Mobile *" icon={<FaPhone />} placeholder="Type valid mobile number" maxLength={10}

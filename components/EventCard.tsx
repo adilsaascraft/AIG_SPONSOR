@@ -83,7 +83,7 @@ export default function EventCard({ event }: EventCardProps) {
   const displayStatus = currentStatus.label || event.dynamicStatus
 
   const handleManage = () => {
-    router.push(`/events/${event._id}/dashboard`)
+    router.push(`/events/${event._id}/registration/summary`)
   }
 
   return (

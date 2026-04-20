@@ -15,7 +15,7 @@ const tabs = ["Running", "Live", "Past", "All"];
 type ApiResponse = {
   success: boolean;
   message: string;
-  event: EventType | null; // ✅ matches your API response
+  event: EventType | null;
   sponsor: { sponsorName: string };
 };
 

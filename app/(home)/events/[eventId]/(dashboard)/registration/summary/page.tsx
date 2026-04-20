@@ -199,7 +199,7 @@ export default function RegistrationSummaryPage() {
       header: sortableHeader("Registration No."),
       cell: ({ row }) => <span className="font-semibold">{row.original.regNum}</span>,
     },
-    { accessorKey: "name", header: sortableHeader("Full Name") },
+    { accessorKey: "name", header: sortableHeader("Attendee Name") },
     { accessorKey: "gender", header: sortableHeader("Gender") },
     {
       accessorKey: "registrationSlabId.slabName",

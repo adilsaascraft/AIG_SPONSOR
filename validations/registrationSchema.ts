@@ -10,7 +10,7 @@ export const EventRegistrationFormSchema = z.object({
   // 🔹 Core User Mapping
   userId: z.string().min(1, "User is required"),
   prefix: z.string().min(1, "Prefix is required"),
-  name: z.string().min(1, "Full name is required"),
+  name: z.string().min(1, "Attendee name is required"),
   gender: z.string().min(1, "Gender is required"),
   email: z.string().email("Invalid email"),
   mobile: z.string().min(8, "Phone number is required"),
