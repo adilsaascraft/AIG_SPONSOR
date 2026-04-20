@@ -26,8 +26,7 @@ export default function EventsPageClient({
   initialEvents?: EventType[];
   initialSponsor?: { sponsorName: string };
 }) {
-  const API_URL =
-    "https://aig-hospital-event.onrender.com/api/sponsors/my-event";
+  const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/sponsors/my-event`;
 
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("Live");

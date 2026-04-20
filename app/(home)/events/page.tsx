@@ -9,13 +9,13 @@ import {fetcher} from "@/lib/fetcher"
 
 export default function EventsPage() {
   const { data } = useSWR<{ success: boolean; events: EventType[] }>(
-    "https://backend.aigevent.tech/api/sponsors/my-event",
-    fetcher,
-    {
-      revalidateOnFocus: true,   // refetch on tab focus
-      dedupingInterval: 60000,   // cache for 60s
-    }
-  )
+  `${process.env.NEXT_PUBLIC_API_URL}/api/sponsors/my-event`,
+  fetcher,
+  {
+    revalidateOnFocus: true,
+    dedupingInterval: 60000,
+  }
+);
 
   // Extract events from API response
   const events = data?.success ? data.events : []
