@@ -79,7 +79,7 @@ export default function DashboardNavbar() {
       if (!eventId) return;
       try {
         const res = await fetch(
-          `https://aig-hospital-event.onrender.com/api/events/${eventId}`
+          `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}`
         );
         const json = await res.json();
         if (json.success) {
