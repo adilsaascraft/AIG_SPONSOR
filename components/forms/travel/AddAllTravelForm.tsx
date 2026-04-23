@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import {
   zodResolver,
@@ -45,6 +45,7 @@ import { CustomDatePicker, CustomTimePicker } from "@/lib/imports";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { FaMap } from "react-icons/fa";
 import { fetcher } from "@/lib/fetcher";
+import { DateTimePicker } from "@/components/DateTimePicker";
 
 type Props = {
   eventId: string;
@@ -89,15 +90,17 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
       // Arrival
       arrivalPickupPoint: "",
       arrivalPickupPointType: "",
-      arrivalPickupDate: "",
-      arrivalPickupTime: "",
+      arrivalPickupDateTime: defaultValues?.arrivalPickupDateTime
+        ? new Date(defaultValues.arrivalPickupDateTime)
+        : undefined,
       arrivalDropOffPoint: "",
 
       // Departure
       departurePickupPoint: "",
       departurePickupPointType: "",
-      departurePickupDate: "",
-      departurePickupTime: "",
+      departurePickupDateTime: defaultValues?.departurePickupDateTime
+        ? new Date(defaultValues.departurePickupDateTime)
+        : undefined,
       departureDropOffPoint: "",
 
       _id: defaultValues?._id ?? undefined,
@@ -192,14 +195,12 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
 
         arrivalPickupPoint: data.arrivalPickupPoint,
         arrivalPickupPointType: data.arrivalPickupPointType,
-        arrivalPickupDate: data.arrivalPickupDate,
-        arrivalPickupTime: data.arrivalPickupTime,
+        arrivalPickupDateTime: data.arrivalPickupDateTime?.toISOString(),
         arrivalDropOffPoint: data.arrivalDropOffPoint,
 
         departurePickupPoint: data.departurePickupPoint,
         departurePickupPointType: data.departurePickupPointType,
-        departurePickupDate: data.departurePickupDate,
-        departurePickupTime: data.departurePickupTime,
+        departurePickupDateTime: data.departurePickupDateTime?.toISOString(),
         departureDropOffPoint: data.departureDropOffPoint,
       };
 
@@ -298,7 +299,7 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                               return (
                                 <CommandItem
                                   key={r._id}
-                                  value={`${label} ${mobile}`} // ✅ SEARCH KEY
+                                  value={`${label} ${mobile} ${r.regNum || ""}`}
                                   onSelect={() => {
                                     form.setValue("eventRegistrationId", r._id);
                                     setOpenReg(false);
@@ -306,15 +307,22 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                                 >
                                   <div className="flex items-center justify-between w-full">
 
-                                    {/* UI */}
-                                    <div className="flex flex-col">
+                                    {/* LEFT SIDE */}
+                                    <div className="flex flex-col leading-tight">
                                       <span>{label}</span>
-                                      {mobile && (
-                                        <span className="text-xs text-gray-500">{mobile}</span>
+
+                                      {(mobile || r.regNum) && (
+                                        <span className="text-xs text-gray-500">
+                                          {[mobile, r.regNum].filter(Boolean).join(" - ")}
+                                        </span>
                                       )}
                                     </div>
 
-                                    {field.value === r._id && <Check className="opacity-100" />}
+                                    {/* SELECTED ICON */}
+                                    {field.value === r._id && (
+                                      <Check className="opacity-100" />
+                                    )}
+
                                   </div>
                                 </CommandItem>
                               );
@@ -371,11 +379,22 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                 </FormItem>
               )}
             />
-
-            <div className="flex gap-4">
-              <CustomDatePicker name="arrivalPickupDate" label="Arrival Date *" />
-              <CustomTimePicker name="arrivalPickupTime" label="Arrival Time *" />
-            </div>
+              <FormField
+                control={form.control}
+                name="arrivalPickupDateTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Arrival Date & Time *</FormLabel>
+                    <FormControl>
+                      <DateTimePicker
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
             <FormField
               control={form.control}
@@ -431,11 +450,23 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                 </FormItem>
               )}
             />
-
-            <div className="flex gap-4">
-              <CustomDatePicker name="departurePickupDate" label="Departure Date *" />
-              <CustomTimePicker name="departurePickupTime" label="Departure Time *" />
-            </div>
+            
+              <FormField
+                control={form.control}
+                name="departurePickupDateTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Departure Date & Time *</FormLabel>
+                    <FormControl>
+                      <DateTimePicker
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
             <FormField
               control={form.control}
@@ -444,7 +475,7 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                 <FormItem>
                   <FormLabel>Departure Drop Point *</FormLabel>
                   <FormControl>
-                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Departure Drop Point"/>
+                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Departure Drop Point" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

@@ -29,7 +29,7 @@ export default function EventsPageClient({
   const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/sponsors/my-event`;
 
   const [search, setSearch] = useState("");
-  const [activeTab, setActiveTab] = useState("Live");
+  const [activeTab, setActiveTab] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 

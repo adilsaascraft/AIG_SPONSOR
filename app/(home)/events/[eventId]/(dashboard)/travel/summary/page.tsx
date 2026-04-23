@@ -86,7 +86,7 @@ const columns: ColumnDef<any>[] = [
 
   // 👤 TRAVELLER
   {
-    header: "Traveller",
+    header: "Attendee Name",
     cell: ({ row }) => {
       const r = row.original.eventRegistrationId;
 
@@ -95,7 +95,7 @@ const columns: ColumnDef<any>[] = [
           <div className="font-semibold">
             {r?.prefix} {r?.name}{" "}
           </div>
-          <div className="text-sm text-gray-500">{r?.gender}</div>
+          <div className="text-sm text-gray-500">{r?.regNum}</div>
         </div>
       );
     },
@@ -103,7 +103,7 @@ const columns: ColumnDef<any>[] = [
 
   // 📧 CONTACT
   {
-    header: "Contact",
+    header: "Attendee Contact",
     cell: ({ row }) => {
       const r = row.original.eventRegistrationId;
 
