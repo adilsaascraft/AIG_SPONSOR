@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import {
   zodResolver,
@@ -20,6 +20,7 @@ import {
   SheetClose,
   toast,
   pickupPointType,
+  Input,
 } from "@/lib/imports";
 
 import {
@@ -41,7 +42,6 @@ import {
 
 import { AllTravelSchema, AllTravelValues } from "@/validations/travelSchema";
 import InputWithIcon from "@/components/InputWithIcon";
-import { CustomDatePicker, CustomTimePicker } from "@/lib/imports";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { FaMap } from "react-icons/fa";
 import { fetcher } from "@/lib/fetcher";
@@ -55,11 +55,57 @@ type Props = {
 
 export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
   const [loading, setLoading] = useState(false);
-  // popovers open state (we have two separate popovers)
   const [openReg, setOpenReg] = useState(false);
   const [openAgent, setOpenAgent] = useState(false);
 
-  // Fetch registrations (dropdown 1)
+  const brochureInputRef = useRef<HTMLInputElement | null>(null);
+  const [brochureName, setBrochureName] = useState<string | null>(
+    defaultValues?.idUpload || null
+  );
+
+  const resetBrochure = () => {
+    if (defaultValues?.idUpload) {
+      form.setValue("idUpload", defaultValues.idUpload, {
+        shouldValidate: true,
+      });
+      setBrochureName(defaultValues.idUpload);
+    } else {
+      form.setValue("idUpload", "", { shouldValidate: true });
+      setBrochureName(null);
+    }
+
+    if (brochureInputRef.current) {
+      brochureInputRef.current.value = "";
+    }
+  };
+
+  const handleBrochureChange = (files?: FileList) => {
+    if (!files || !files[0]) return;
+
+    const file = files[0];
+
+    if (file.type !== "application/pdf") {
+      toast.error("Only PDF files are allowed");
+      resetBrochure();
+      return;
+    }
+
+    if (file.size < 1 * 1024) {
+      toast.error("File must be at least 1 KB");
+      resetBrochure();
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("File must be ≤ 2 MB");
+      resetBrochure();
+      return;
+    }
+
+    setBrochureName(file.name);
+    form.setValue("idUpload", files, { shouldValidate: true });
+  };
+
   const {
     data: regData,
     isLoading: regLoading,
@@ -68,7 +114,6 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
     fetcher
   );
 
-  // Fetch travel agents (dropdown 2)
   const {
     data: agentData,
     isLoading: agentLoading,
@@ -80,161 +125,104 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
   const registrations: any[] = useMemo(() => regData?.data ?? [], [regData]);
   const agents: any[] = useMemo(() => agentData?.data ?? [], [agentData]);
 
-  // Map defaults for RHF (ensure we supply only ids for dropdowns)
-  const mappedDefaults = useMemo(() => {
-    const base: AllTravelValues = {
-      eventId,
-      eventRegistrationId: "",
-      travelAgentId: "",
+ const form = useForm<any>({
+  resolver: zodResolver(AllTravelSchema as any),
+  defaultValues: {
+    eventId: eventId,
 
-      // Arrival
-      arrivalPickupPoint: "",
-      arrivalPickupPointType: "",
-      arrivalPickupDateTime: defaultValues?.arrivalPickupDateTime
-        ? new Date(defaultValues.arrivalPickupDateTime)
-        : undefined,
-      arrivalDropOffPoint: "",
+    eventRegistrationId:
+      defaultValues?.eventRegistrationId?._id ||
+      defaultValues?.eventRegistrationId ||
+      "",
 
-      // Departure
-      departurePickupPoint: "",
-      departurePickupPointType: "",
-      departurePickupDateTime: defaultValues?.departurePickupDateTime
-        ? new Date(defaultValues.departurePickupDateTime)
-        : undefined,
-      departureDropOffPoint: "",
+    travelAgentId:
+      defaultValues?.travelAgentId?._id ||
+      defaultValues?.travelAgentId ||
+      "",
 
-      _id: defaultValues?._id ?? undefined,
-    };
+    idUpload: defaultValues?.idUpload || "",
+    fullName: defaultValues?.fullName || "",
 
-    if (!defaultValues) return base;
+    // ✅ DATE FIX (IMPORTANT)
+    arrivalPickupDateTime: defaultValues?.arrivalPickupDateTime
+      ? new Date(defaultValues.arrivalPickupDateTime)
+      : undefined,
 
-    return {
-      ...base,
+    departurePickupDateTime: defaultValues?.departurePickupDateTime
+      ? new Date(defaultValues.departurePickupDateTime)
+      : undefined,
 
-      eventRegistrationId:
-        defaultValues.eventRegistrationId?._id ??
-        defaultValues.eventRegistrationId ??
-        "",
+    arrivalPickupPoint: defaultValues?.arrivalPickupPoint || "",
+    arrivalPickupPointType: defaultValues?.arrivalPickupPointType || "",
+    arrivalDropOffPoint: defaultValues?.arrivalDropOffPoint || "",
 
-      travelAgentId:
-        defaultValues.travelAgentId?._id ??
-        defaultValues.travelAgentId ??
-        "",
+    departurePickupPoint: defaultValues?.departurePickupPoint || "",
+    departurePickupPointType: defaultValues?.departurePickupPointType || "",
+    departureDropOffPoint: defaultValues?.departureDropOffPoint || "",
 
-      // Arrival
-      arrivalPickupPoint: defaultValues.arrivalPickupPoint ?? "",
-      arrivalPickupPointType: defaultValues.arrivalPickupPointType ?? "",
-      arrivalPickupDate: defaultValues.arrivalPickupDate ?? "",
-      arrivalPickupTime: defaultValues.arrivalPickupTime ?? "",
-      arrivalDropOffPoint: defaultValues.arrivalDropOffPoint ?? "",
+    _id: defaultValues?._id || undefined,
+  },
+});
 
-      // Departure
-      departurePickupPoint: defaultValues.departurePickupPoint ?? "",
-      departurePickupPointType: defaultValues.departurePickupPointType ?? "",
-      departurePickupDate: defaultValues.departurePickupDate ?? "",
-      departurePickupTime: defaultValues.departurePickupTime ?? "",
-      departureDropOffPoint: defaultValues.departureDropOffPoint ?? "",
-    };
-  }, [defaultValues, eventId]);
-
-  const form = useForm<any>({
-    resolver: zodResolver(AllTravelSchema as any),
-    defaultValues: mappedDefaults,
-  });
-
-  // When defaultValues change (edit mode), reset form
-  useEffect(() => {
-    if (defaultValues) form.reset(mappedDefaults);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultValues, mappedDefaults]);
-
-  // if registrations/agents load after reset, ensure select value is applied
-  useEffect(() => {
-    if (!regLoading && defaultValues?.eventRegistrationId) {
-      const id =
-        defaultValues.eventRegistrationId._id ??
-        defaultValues.eventRegistrationId ??
-        "";
-      form.setValue("eventRegistrationId", id);
-    }
-  }, [regLoading, defaultValues, form]);
-
-  useEffect(() => {
-    if (!agentLoading && defaultValues?.travelAgentId) {
-      const id = defaultValues.travelAgentId._id ?? defaultValues.travelAgentId ?? "";
-      form.setValue("travelAgentId", id);
-    }
-  }, [agentLoading, defaultValues, form]);
-
-  // Helpers to display labels for selected ids
   const registrationLabel = (id?: string) => {
     if (!id) return "";
     const reg = registrations.find((r) => r._id === id);
-    if (!reg) return id;
-    return `${reg.prefix ? reg.prefix + " " : ""}${reg.name}`;
+    return reg ? `${reg.name}` : id;
   };
 
   const agentLabel = (id?: string) => {
     if (!id) return "";
     const a = agents.find((x) => x._id === id);
-    if (!a) return id;
-    return `${a.agentName}${a.company ? ` (${a.company})` : ""}`;
+    return a ? `${a.agentName}` : id;
   };
 
-  // Submit
   async function onSubmit(data: any) {
     try {
       setLoading(true);
       const token = localStorage.getItem("token");
 
-      // Build payload matching Travel model
-      const payload = {
-        eventId,
-        eventRegistrationId: data.eventRegistrationId,
-        travelAgentId: data.travelAgentId,
+      const formData = new FormData();
 
-        arrivalPickupPoint: data.arrivalPickupPoint,
-        arrivalPickupPointType: data.arrivalPickupPointType,
-        arrivalPickupDateTime: data.arrivalPickupDateTime?.toISOString(),
-        arrivalDropOffPoint: data.arrivalDropOffPoint,
+      Object.entries(data).forEach(([key, value]) => {
+        if (!value) return;
 
-        departurePickupPoint: data.departurePickupPoint,
-        departurePickupPointType: data.departurePickupPointType,
-        departurePickupDateTime: data.departurePickupDateTime?.toISOString(),
-        departureDropOffPoint: data.departureDropOffPoint,
-      };
+        if (value instanceof Date) {
+          formData.append(key, value.toISOString());
+          return;
+        }
 
-      let res;
+        if (key === "idUpload") {
+          if (value instanceof FileList) {
+            formData.append("idUpload", value[0]);
+          } else if (value instanceof File || value instanceof Blob) {
+            formData.append("idUpload", value);
+          }
+          return;
+        }
+
+        formData.append(key, value as string);
+      });
+
+      let url = `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/events/${eventId}/travel`;
+      let method: "POST" | "PUT" = "POST";
+
       if (defaultValues?._id) {
-        res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/travel/${defaultValues._id}`,
-          {
-            method: "PUT",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-          }
-        );
-      } else {
-        res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/events/${eventId}/travel`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-          }
-        );
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/travel/${defaultValues._id}`;
+        method = "PUT";
       }
 
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.message || "Failed to save data");
+      const res = await fetch(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
 
-      toast.success(defaultValues?._id ? "Travel updated successfully!" : "Travel created successfully!", {
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message);
+
+      toast.success("Saved successfully!", {
         description: getIndianFormattedDate(),
       });
 
@@ -246,6 +234,9 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
       setLoading(false);
     }
   }
+
+ 
+
 
   return (
     <div className="flex flex-col h-screen">
@@ -338,6 +329,52 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
               )}
             />
 
+            <FormField
+              control={form.control}
+              name="fullName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel> Full Name (As per Government ID) *</FormLabel>
+                  <FormControl>
+                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Enter full name" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="idUpload"
+              render={() => (
+                <FormItem>
+                  <FormLabel>Upload Government ID (PDF only)</FormLabel>
+
+                  <Input
+                    ref={brochureInputRef}
+                    type="file"
+                    accept="application/pdf"
+                    onChange={(e) =>
+                      handleBrochureChange(e.target.files || undefined)
+                    }
+                  />
+
+                  <p className="text-xs text-gray-500 mt-1">
+                    PDF only · Min 1KB · Max 2MB
+                  </p>
+
+                  {brochureName && (
+                    <div className="mt-2 text-sm text-green-600">
+                      {typeof brochureName === "string"
+                        ? brochureName.split("/").pop()
+                        : brochureName}
+                    </div>
+                  )}
+
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <h3 className="text-lg font-semibold mt-4">Arrival Details</h3>
 

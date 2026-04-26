@@ -5,26 +5,13 @@ import useSWR from "swr";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { ExportCsvButton } from "@/components/ExportCsvButton";
 import AddAllTravelForm from "@/components/forms/travel/AddAllTravelForm";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/DataTable";
 
 import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
-import { toast } from "sonner";
 import { fetcher } from "@/lib/fetcher";
-import { fetchClient } from '@/lib/fetchClient'
 import EntitySkeleton from "../../EntitySkeleton";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 
@@ -56,7 +43,6 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
     await mutate();
   };
 
-
   const getReg = (row: any) => row.original?.eventRegistrationId ?? null;
   const getAgent = (row: any) => row.original?.travelAgentId ?? null;
 
@@ -80,30 +66,24 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
     },
 
     {
-      header: sortableHeader("Attendee Name"),
-      accessorKey: "eventRegistrationId.name",
-      cell: ({ row }) => {
-        const reg = getReg(row);
+  header: sortableHeader("Attendee Name"),
+  accessorKey: "fullName",
+  cell: ({ row }) => {
+    const reg = getReg(row);
 
-        if (!reg) {
-          return <span className="text-muted-foreground">No Registration</span>;
-        }
+    const fullName = row.original?.fullName || "N/A";
 
-        const fullName = `${reg.prefix ? reg.prefix + " " : ""}${reg.name ?? "N/A"}`;
+    return (
+      <div className="flex flex-col">
+        <span className="font-medium">{fullName}</span>
 
-        return (
-          <div className="flex flex-col">
-            {/* Name */}
-            <span className="font-medium">{fullName}</span>
-
-            {/* Reg Number */}
-            <span className="text-xs text-gray-500">
-              {reg.regNum || "No Reg No"}
-            </span>
-          </div>
-        );
-      },
-    },
+        <span className="text-xs text-gray-500">
+          {reg?.regNum || "No Reg No"}
+        </span>
+      </div>
+    );
+  },
+},
 
     {
       header: sortableHeader("Contact"),
@@ -234,6 +214,29 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
     },
 
     {
+  header: "Uploaded Document",
+  accessorKey: "idUpload",
+  cell: ({ row }) => {
+    const url = row.original?.idUpload;
+
+    if (!url) {
+      return <span className="text-muted-foreground">No File</span>;
+    }
+
+    return (
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-blue-600 underline text-sm"
+      >
+        View Document
+      </a>
+    );
+  },
+},
+
+    {
       id: "actions",
       header: "Actions",
       cell: ({ row }) => {
@@ -276,7 +279,7 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
                 return {
                   // ✅ Registration
                   regNum: reg.regNum,
-                  Name: `${reg.prefix || ""} ${reg.name || ""}`.trim(),
+                  Name: r.fullName || "",
                   Email: reg.email,
                   Mobile: reg.mobile,
                   Category: reg.registrationSlabId?.slabName || "",
@@ -301,6 +304,8 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
                   AgentName: agent.agentName,
                   AgentCompany: agent.company,
                   AgentMobile: agent.mobile,
+
+                  DocumentURL: r.idUpload || "",
 
                   // ✅ Meta
                   CreatedAt: r.createdAt

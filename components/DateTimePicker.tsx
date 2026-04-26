@@ -14,14 +14,29 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
+/* ================= TYPES ================= */
+
 type Props = {
   value?: Date;
   onChange?: (date: Date | undefined) => void;
-  minuteStep?: number; // default 5
+  minuteStep?: number;
   closeOnSelect?: boolean;
   placeholder?: string;
   className?: string;
 };
+
+/* ================= HELPERS ================= */
+
+// 🔥 ensures always valid Date
+function toSafeDate(input: unknown): Date | undefined {
+  if (!input) return undefined;
+  if (input instanceof Date && !isNaN(input.getTime())) return input;
+
+  const parsed = new Date(input as any);
+  return isNaN(parsed.getTime()) ? undefined : parsed;
+}
+
+/* ================= COMPONENT ================= */
 
 export function DateTimePicker({
   value,
@@ -34,7 +49,11 @@ export function DateTimePicker({
   const [internalDate, setInternalDate] = React.useState<Date | undefined>();
   const [isOpen, setIsOpen] = React.useState(false);
 
-  const date = value ?? internalDate;
+  // ✅ ALWAYS SAFE DATE
+  const safeValue = toSafeDate(value);
+  const safeInternal = toSafeDate(internalDate);
+
+  const date = safeValue ?? safeInternal;
 
   const setDate = (newDate: Date | undefined) => {
     if (!value) setInternalDate(newDate);
@@ -42,6 +61,7 @@ export function DateTimePicker({
   };
 
   const hours = React.useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
+
   const minutes = React.useMemo(
     () =>
       Array.from(
@@ -70,18 +90,16 @@ export function DateTimePicker({
   };
 
   const handleTimeChange = (type: "hour" | "minute", value: number) => {
-    if (!date) return;
+    const base = date ?? new Date(); // ✅ always fallback safe
 
-    const newDate = new Date(date);
+    const newDate = new Date(base);
 
     if (type === "hour") newDate.setHours(value);
     if (type === "minute") newDate.setMinutes(value);
 
     setDate(newDate);
 
-    if (closeOnSelect) {
-      setIsOpen(false);
-    }
+    if (closeOnSelect) setIsOpen(false);
   };
 
   return (
@@ -110,59 +128,68 @@ export function DateTimePicker({
             initialFocus
           />
 
-          {/* Time Picker */}
+          {/* Time */}
           <div className="flex flex-col sm:flex-row sm:h-[300px] divide-y sm:divide-y-0 sm:divide-x">
             
-            {/* Hours */}
+            {/* HOURS */}
             <ScrollArea className="w-64 sm:w-auto">
               <div className="p-2">
                 <div className="text-xs text-muted-foreground mb-2 px-1">
                   Hours
                 </div>
+
                 <div className="flex sm:flex-col gap-1">
-                  {[...hours].reverse().map((hour) => (
-                    <Button
-                      key={hour}
-                      size="icon"
-                      variant={
-                        date?.getHours() === hour ? "default" : "ghost"
-                      }
-                      className="sm:w-full shrink-0 aspect-square"
-                      onClick={() => handleTimeChange("hour", hour)}
-                    >
-                      {hour.toString().padStart(2, "0")}
-                    </Button>
-                  ))}
+                  {[...hours].reverse().map((hour) => {
+                    const isActive =
+                      date && date.getHours() === hour;
+
+                    return (
+                      <Button
+                        key={hour}
+                        size="icon"
+                        variant={isActive ? "default" : "ghost"}
+                        className="sm:w-full shrink-0 aspect-square"
+                        onClick={() => handleTimeChange("hour", hour)}
+                      >
+                        {hour.toString().padStart(2, "0")}
+                      </Button>
+                    );
+                  })}
                 </div>
               </div>
+
               <ScrollBar orientation="horizontal" className="sm:hidden" />
             </ScrollArea>
 
-            {/* Minutes */}
+            {/* MINUTES */}
             <ScrollArea className="w-64 sm:w-auto">
               <div className="p-2">
                 <div className="text-xs text-muted-foreground mb-2 px-1">
                   Minutes
                 </div>
+
                 <div className="flex sm:flex-col gap-1">
-                  {minutes.map((minute) => (
-                    <Button
-                      key={minute}
-                      size="icon"
-                      variant={
-                        date?.getMinutes() === minute ? "default" : "ghost"
-                      }
-                      className="sm:w-full shrink-0 aspect-square"
-                      onClick={() => handleTimeChange("minute", minute)}
-                    >
-                      {minute.toString().padStart(2, "0")}
-                    </Button>
-                  ))}
+                  {minutes.map((minute) => {
+                    const isActive =
+                      date && date.getMinutes() === minute;
+
+                    return (
+                      <Button
+                        key={minute}
+                        size="icon"
+                        variant={isActive ? "default" : "ghost"}
+                        className="sm:w-full shrink-0 aspect-square"
+                        onClick={() => handleTimeChange("minute", minute)}
+                      >
+                        {minute.toString().padStart(2, "0")}
+                      </Button>
+                    );
+                  })}
                 </div>
               </div>
+
               <ScrollBar orientation="horizontal" className="sm:hidden" />
             </ScrollArea>
-
           </div>
         </div>
       </PopoverContent>
