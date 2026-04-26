@@ -21,7 +21,7 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
   const [editingAgent, setEditingAgent] = useState<any | null>(null);
 
   const { data, isLoading, mutate } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/travel`,
+    `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/events/${eventId}/travel`,
     fetcher
   );
 
@@ -267,7 +267,7 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
         <div className="flex gap-2">
           {/* ✅ EXPORT CSV */}
           <ExportCsvButton
-            endpoint={`/api/events/${eventId}/travel`}
+            endpoint={`/api/sponsor/events/${eventId}/travel`}
             fileName="Travel_List"
             transform={(res) => {
               const rows = res.data || [];
