@@ -56,21 +56,13 @@ async function generatePremiumBadgePNG(registration: any) {
     const wrapper = document.createElement("div");
     container.appendChild(wrapper);
 
-    function parseDDMMYYYY(dateStr: string) {
-      if (!dateStr) return null;
-      const [day, month, year] = dateStr.split("/").map(Number);
-      return new Date(year, month - 1, day);
-    }
-
-    const startDateObj = parseDDMMYYYY(event?.startDate);
-    const endDateObj = parseDDMMYYYY(event?.endDate);
-
-    const start = startDateObj
-      ? getIndianFormattedDate(startDateObj)
-      : "Invalid Date";
-    const end = endDateObj
-      ? getIndianFormattedDate(endDateObj)
-      : "Invalid Date";
+    const start = event?.startDateTime
+  ? getIndianFormattedDate(new Date(event.startDateTime))
+  : "Invalid Date"
+  
+  const end = event?.endtDateTime
+  ? getIndianFormattedDate(new Date(event.endDateTime))
+  : "Invalid Date"
 
     const regNum =
       registration.regNum || `REG-${registration._id || ""}`;
@@ -93,16 +85,16 @@ async function generatePremiumBadgePNG(registration: any) {
     const root = createRoot(rootDiv);
 
     root.render(
-      <EventBadge
-        name={registration.name}
-        prefix={registration.prefix}
-        regNum={regNum}
-        eventName={event?.eventName || "Event"}
-        start={start}
-        end={end}
-        qrSrc={qrSrc}
-        role="SPONSOR"
-      />
+     <EventBadge
+  name={registration.name}
+  prefix={registration.prefix}
+  regNum={regNum}
+  eventName={event?.eventName || "Event"}
+  start={start}
+  end={end}
+  qrSrc={qrSrc}
+  role="SPONSOR"
+/>
     );
 
     await new Promise((r) => setTimeout(r, 300));

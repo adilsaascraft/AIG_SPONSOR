@@ -1,20 +1,34 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
-import StaticRegistrationForm from "@/components/forms/StaticRegistrationForm";
-import DynamicRegistrationForm from "@/components/forms/DynamicRegistrationForm";
 
 import {
   EventRegistrationFormSchema,
   EventRegistrationFormValues,
 } from "@/validations/registrationSchema";
 
-import { buildDynamicSchema } from "@/validations/dynamicRegistrationSchema";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
 
-import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectValue,
+} from "@/components/ui/select";
+
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -24,6 +38,8 @@ interface Props {
   defaultValues?: Partial<EventRegistrationFormValues> & { _id?: string };
   onSuccess?: () => void;
   disableEmail?: boolean;
+  prefillEmail?: string | null;
+  isExistingUser?: boolean;
 }
 
 export default function AddEventRegistrationForm({
@@ -32,75 +48,17 @@ export default function AddEventRegistrationForm({
   defaultValues,
   onSuccess,
   disableEmail = false,
+  prefillEmail,
+  isExistingUser,
 }: Props) {
-
-  /* ========================================================= */
-  /* 🔹 DYNAMIC FORM */
-  /* ========================================================= */
-
-  const [dynamicFields, setDynamicFields] = useState<any[]>([]);
-  const [dynamicLoading, setDynamicLoading] = useState(false);
-
-  useEffect(() => {
-    if (!eventId) return;
-
-    const loadDynamicForm = async () => {
-      try {
-        setDynamicLoading(true);
-        const token = localStorage.getItem("token");
-
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/dynamic-form`,
-          {
-            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-          }
-        );
-
-        const json = await res.json();
-
-        if (res.ok && json?.success) {
-          setDynamicFields(json.data?.fields || []);
-        } else {
-          setDynamicFields([]);
-        }
-      } catch (err) {
-        console.error("Dynamic form load error:", err);
-        setDynamicFields([]);
-      } finally {
-        setDynamicLoading(false);
-      }
-    };
-
-    loadDynamicForm();
-  }, [eventId]);
-
-  const DynamicSchema = useMemo(
-    () => buildDynamicSchema(dynamicFields),
-    [dynamicFields]
-  );
-
-  /* ========================================================= */
-  /* 🔹 MERGED RESOLVER (NO SLAB NOW) */
-  /* ========================================================= */
-
-  const resolver = useMemo(() => {
-    return zodResolver(
-      EventRegistrationFormSchema.merge(DynamicSchema)
-    );
-  }, [DynamicSchema]);
-
-  /* ========================================================= */
-  /* 🔹 FORM INIT */
-  /* ========================================================= */
-
   const form = useForm<EventRegistrationFormValues>({
-    resolver,
+    resolver: zodResolver(EventRegistrationFormSchema),
     defaultValues: {
       userId: defaultValues?.userId || "",
       prefix: "",
       name: "",
       gender: "",
-      email: "",
+      email: prefillEmail || defaultValues?.email || "",
       mobile: "",
       affiliation: "",
       designation: "",
@@ -113,128 +71,440 @@ export default function AddEventRegistrationForm({
       state: "",
       city: "",
       pincode: "",
-
-      dynamic: {},
-
       ...(defaultValues || {}),
     },
   });
+
   const [submitting, setSubmitting] = useState(false);
 
-  /* ========================================================= */
-  /* 🔹 PREFILL */
-  /* ========================================================= */
+  /* ================= PREFILL ================= */
 
   useEffect(() => {
     if (defaultValues) {
       form.reset({
         ...defaultValues,
-        dynamic: defaultValues.dynamic || {},
       });
     }
   }, [defaultValues, form]);
 
-  /* ========================================================= */
-  /* 🔹 SUBMIT (NO SLAB DATA) */
-  /* ========================================================= */
+  useEffect(() => {
+    if (prefillEmail) {
+      form.setValue("email", prefillEmail);
+    }
+  }, [prefillEmail, form]);
 
-  const onSubmit = async (values: any) => {
+  const mciRegistered = form.watch("mciRegistered");
+
+  /* ================= SUBMIT ================= */
+
+  const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
+
+  const onSubmit = async (values: EventRegistrationFormValues) => {
+    
     if (submitting) return;
     setSubmitting(true);
-
+    console.log("isExistingUser:", isExistingUser);
     try {
       const token = localStorage.getItem("token");
-      const formData = new FormData();
+      console.log("TOKEN:", token);
 
-      /* ---------- STATIC ---------- */
-      Object.entries(values).forEach(([key, value]) => {
-        if (key === "dynamic") return;
-        if (value !== undefined && value !== null) {
-          formData.append(key, value as string);
+      let userId = values.userId;
+
+      /* ================= STEP 1: CREATE USER ================= */
+      const isExistingUser = !!values.userId;
+
+      if (!isExistingUser) {
+        toast.loading("Creating user...");
+
+        const createRes = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/create-user`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token && { Authorization: `Bearer ${token}` }),
+            },
+            body: JSON.stringify(values),
+          }
+        );
+
+        const createData = await createRes.json();
+
+        if (!createRes.ok || !createData?.success) {
+          toast.dismiss();
+          toast.error(createData?.message || "User creation failed");
+          return;
         }
-      });
 
-      /* ---------- DYNAMIC ---------- */
-      const dynamicFormAnswers: any[] = [];
+        userId = createData.user?.id;
 
-      Object.entries(values.dynamic || {}).forEach(([id, value]) => {
-        if (value instanceof File) {
-          formData.append(`file_dyn_${id}`, value);
-          dynamicFormAnswers.push({ id, value: null });
-        } else if (Array.isArray(value)) {
-          dynamicFormAnswers.push({ id, value });
-        } else if (typeof value === "string") {
-          dynamicFormAnswers.push({ id, value });
+        toast.dismiss();
+        toast.success("User created successfully");
+
+        await sleep(800);
+      }
+
+      /* ================= STEP 2: REGISTER ================= */
+      toast.loading("Registering...");
+
+      const payload = {
+        userId,
+        name: values.name,
+        email: values.email,
+        mobile: values.mobile,
+        prefix: values.prefix,
+        gender: values.gender,
+        affiliation: values.affiliation,
+        designation: values.designation,
+        department: values.department,
+        address: values.address,
+        country: values.country,
+        state: values.state,
+        city: values.city,
+        pincode: values.pincode,
+        mciRegistered: values.mciRegistered,
+        mciNumber: values.mciNumber || "",
+        mciState: values.mciState || "",
+      };
+
+      console.log("REGISTER PAYLOAD:", payload);
+
+      const registerRes = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/event/${eventId}/register`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+          body: JSON.stringify(payload),
         }
-      });
-
-      formData.append(
-        "dynamicFormAnswers",
-        JSON.stringify(dynamicFormAnswers)
       );
 
-      const url =
-        `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/event/${eventId}/register`;
+      const registerData = await registerRes.json();
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        body: formData,
-      });
-
-      const result = await res.json();
-
-      if (!res.ok || !result?.success) {
-        toast.error(result?.message || "Registration failed");
+      if (!registerRes.ok || !registerData?.success) {
+        toast.dismiss();
+        toast.error(registerData?.message || "Registration failed");
         return;
       }
 
+      toast.dismiss();
       toast.success("Registration successful");
+
       form.reset();
       onSuccess?.();
 
     } catch (err) {
       console.error(err);
+      toast.dismiss();
       toast.error("Server error");
     } finally {
       setSubmitting(false);
     }
   };
 
-  /* ========================================================= */
-  /* 🔹 UI (UNCHANGED) */
-  /* ========================================================= */
+  /* ================= UI ================= */
 
   return (
     <div className="bg-card border rounded-2xl shadow-sm p-6">
       <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-6"
-        >
-          <div className="space-y-4">
-            <StaticRegistrationForm
-              form={form}
-              mode={mode}
-              disableEmail={disableEmail}
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Prefix */}
+            <FormField
+              control={form.control}
+              name="prefix"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Prefix *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Dr, Mr, Ms..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          {!dynamicLoading && dynamicFields.length > 0 && (
-            <div className="border rounded-xl p-4 bg-muted/30">
-              <DynamicRegistrationForm form={form} fields={dynamicFields} />
-            </div>
-          )}
+            {/* Name */}
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Attendee Name (As per government ID) *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter attendee name (As per government ID)..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Email */}
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email *</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Enter attendee email address"
+                      type="email"
+                      {...field}
+                      disabled={disableEmail || mode === "edit"}
+                      className={
+                        disableEmail || mode === "edit"
+                          ? "bg-gray-100 cursor-not-allowed"
+                          : ""
+                      }
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Mobile */}
+            <FormField
+              control={form.control}
+              name="mobile"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mobile *</FormLabel>
+                  <FormControl>
+                    <Input type="tel" {...field}
+                      placeholder="Enter attendee mobile number" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {/* Gender */}
+            <FormField
+              control={form.control}
+              name="gender"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Gender *</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger className="w-full p-3">
+                      <SelectValue placeholder="Select Gender" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Affiliation */}
+            <FormField
+              control={form.control}
+              name="affiliation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Affiliation *</FormLabel>
+                  <FormControl>
+                    <Input {...field}
+                      placeholder="Enter attendee affiliation" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Designation */}
+            <FormField
+              control={form.control}
+              name="designation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Designation *</FormLabel>
+                  <FormControl>
+                    <Input {...field}
+                      placeholder="Enter attendee designation" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Department */}
+            <FormField
+              control={form.control}
+              name="department"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Department *</FormLabel>
+                  <FormControl>
+                    <Input {...field}
+                      placeholder="Enter attendee department" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            
+
+            {/* MCI */}
+            <FormField
+              control={form.control}
+              name="mciRegistered"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>MCI Registered?</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger className="w-full p-3">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="yes">Yes</SelectItem>
+                      <SelectItem value="no">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {mciRegistered === "yes" && (
+              <>
+                <FormField
+                  control={form.control}
+                  name="mciNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>MCI Number</FormLabel>
+                      <FormControl>
+                        <Input {...field}
+                          placeholder="Enter attendee MCI Number" />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="mciState"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>MCI State</FormLabel>
+                      <FormControl>
+                        <Input {...field}
+                          placeholder="Enter attendee MCI state" />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </>
+            )}
+
+            {/* Address */}
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem className="md:col-span-2">
+                  <FormLabel>Address *</FormLabel>
+                  <FormControl>
+                    <Textarea {...field}
+                      placeholder="Enter attendee full address" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Country */}
+            <FormField
+              control={form.control}
+              name="country"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Country *</FormLabel>
+                  <FormControl>
+                    <Input {...field}
+                      placeholder="Enter attendee country name" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* State */}
+            <FormField
+              control={form.control}
+              name="state"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>State *</FormLabel>
+                  <FormControl>
+                    <Input {...field}
+                      placeholder="Enter attendee state name" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* City */}
+            <FormField
+              control={form.control}
+              name="city"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>City *</FormLabel>
+                  <FormControl>
+                    <Input {...field}
+                      placeholder="Enter attendee city name" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Pincode */}
+            <FormField
+              control={form.control}
+              name="pincode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Pincode *</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      inputMode="numeric"
+                      onChange={(e) =>
+                        field.onChange(e.target.value.replace(/\D/g, ""))
+                      }
+                      placeholder="Enter attendee pincode number"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+
+          </div>
 
           <div className="flex justify-center pt-4">
             <Button
               type="submit"
               disabled={submitting}
-              className="bg-sky-800 hover:bg-sky-900 px-6 py-2 rounded-lg"
+              className="bg-sky-800 hover:bg-sky-900"
             >
               {submitting
-                ? mode === "edit"
-                  ? "Updating..."
+                ? !isExistingUser
+                  ? "Processing..."
                   : "Registering..."
                 : mode === "edit"
                   ? "Update Registration"

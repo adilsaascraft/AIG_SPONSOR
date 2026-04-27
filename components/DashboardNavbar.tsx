@@ -12,7 +12,7 @@ import {
   MoreVertical,
   LogOut,
 } from "lucide-react";
-
+import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { apiRequest } from "@/lib/apiRequest";
 
 import {
@@ -46,26 +46,25 @@ const getStatusClass = (status: string) =>
     running: "bg-yellow-100 text-yellow-700",
   }[status?.toLowerCase()] || "bg-gray-100 text-gray-600");
 
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return "";
-  const [day, month, year] = dateStr.split("/");
-  const d = new Date(`${year}-${month}-${day}`);
-  return d.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+
+
 
 // ---------------- Component ------------------
 export default function DashboardNavbar() {
   const router = useRouter();
   const pathname = usePathname();
   const breakpoint = useBreakpoint();
-
   const [eventData, setEventData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+
+  const formattedStart = eventData?.startDateTime
+  ? getIndianFormattedDate(new Date(eventData.startDateTime))
+  : ""
+
+const formattedEnd = eventData?.endDateTime
+  ? getIndianFormattedDate(new Date(eventData.endDateTime))
+  : ""
 
   // Show dropdown BELOW 1280px (NOT lg 1024px)
   const isDesktop = breakpoint === "xl" || breakpoint === "xl2" || breakpoint === "2xl";
@@ -177,7 +176,7 @@ export default function DashboardNavbar() {
             {eventData && (
               <div className="flex items-center text-xs sm:text-sm text-white/90 gap-2 flex-wrap">
                 <span>
-                  {`${formatDate(eventData.startDate)} - ${formatDate(eventData.endDate)}`}
+                 {`${formattedStart} - ${formattedEnd}`}
                 </span>
                 <span className="hidden sm:inline">|</span>
                 <span className="flex items-center gap-1">

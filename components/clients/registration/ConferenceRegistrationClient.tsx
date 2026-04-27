@@ -14,6 +14,8 @@ import EntitySkeleton from "@/components/EntitySkeleton";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { Input } from "@/components/ui/input";
 
+
+
 export default function ConferenceRegistrationClient({
   eventId,
 }: {
@@ -107,84 +109,84 @@ export default function ConferenceRegistrationClient({
 
   // ---------------- EMAIL VALIDATION (FINAL FIX) ----------------
 
-  const validateEmailAndOpenForm = async (email: string) => {
-    try {
-      setValidatingEmail(true);
+ const validateEmailAndOpenForm = async (email: string) => {
+  try {
+    setValidatingEmail(true);
 
-      const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/check-user-email`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: token ? `Bearer ${token}` : "",
-          },
-          body: JSON.stringify({ email }),
-        }
-      );
-
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        toast.error(data?.message || "Email validation failed.");
-        return;
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/event/${eventId}/check-email`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+        body: JSON.stringify({ email }),
       }
+    );
 
-      if (data.exists && data.user) {
-        const user = data.user;
+    const data = await res.json();
 
-        setEditingRegistration({
-          userId: user._id,
-
-          // 🔹 Basic
-          prefix: user.prefix ?? "",
-          name: user.name ?? "",
-          email: user.email ?? "",
-          mobile: user.mobile ?? "",
-          gender: user.gender ?? "",
-
-          // 🔹 Professional
-          affiliation: user.affiliation ?? "",
-          designation: user.designation ?? "",
-          department: user.department ?? "",
-
-          // 🔹 Address
-          address: user.address ?? "",
-          country: user.country ?? "",
-          state: user.state ?? "",
-          city: user.city ?? "",
-          pincode: user.pincode ?? "",
-
-          // 🔹 Medical (NEW)
-          mciRegistered: user.mciRegistered ?? "no",
-          mciNumber: user.mciNumber ?? "",
-          mciState: user.mciState ?? "",
-        });
-
-        toast.success(data.message || "User found. Details auto-filled.");
-
-        setFormMode("create");
-        setPrefillEmail(user.email);
-        setViewMode("form");
-
-        return;
-      }
-
-      if (!data.exists) {
-        toast.error(
-          data.message || "No user found with this email. Please create a new user."
-        );
-        return;
-      }
-    } catch (error: any) {
-      console.error("Email validation error:", error);
-      toast.error("Something went wrong while validating email.");
-    } finally {
-      setValidatingEmail(false);
+    // ❌ CASE 1: Already registered → DO NOTHING
+    if (!data.success) {
+      toast.error(data.message || "This email is already registered.");
+      return;
     }
-  };
+
+    // ✅ CASE 2: User exists → PREFILL FORM
+    if (data.success && data.data) {
+      const user = data.data;
+      setEditingRegistration({
+        userId: user._id,
+
+        prefix: user.prefix ?? "",
+        name: user.name ?? "",
+        email: user.email ?? "",
+        mobile: user.mobile ?? "",
+        gender: user.gender ?? "",
+
+        affiliation: user.affiliation ?? "",
+        designation: user.designation ?? "",
+        department: user.department ?? "",
+
+        address: user.address ?? "",
+        country: user.country ?? "",
+        state: user.state ?? "",
+        city: user.city ?? "",
+        pincode: user.pincode ?? "",
+
+        mciRegistered: user.mciRegistered ?? "no",
+        mciNumber: user.mciNumber ?? "",
+        mciState: user.mciState ?? "",
+      });
+
+      toast.success(data.message || "User found. Auto-filled.");
+
+      setFormMode("create");
+      setPrefillEmail(user.email);
+      setViewMode("form");
+      return;
+    }
+
+    // ✅ CASE 3: User NOT FOUND → EMPTY FORM
+    if (data.success && data.data === null) {
+      toast.success(data.message || "New user. Please fill details.");
+      setEditingRegistration(null);
+      setPrefillEmail(email);
+
+      setFormMode("create");
+      setViewMode("form");
+      return;
+    }
+  } catch (error) {
+    console.error("Email validation error:", error);
+    toast.error("Something went wrong while validating email.");
+  } finally {
+    setValidatingEmail(false);
+  }
+};
 
 
   // ------------- Table Columns ----------------
@@ -383,11 +385,12 @@ export default function ConferenceRegistrationClient({
           </div>
 
           <AddEventRegistrationForm
-            key={editingRegistration?.userId || "new"} // 🔥 important
+            key={editingRegistration?.userId || "new"}
             eventId={eventId}
             mode={formMode === "edit" ? "edit" : "create"}
             defaultValues={editingRegistration ?? undefined}
             disableEmail={!!prefillEmail}
+            prefillEmail={prefillEmail}
             onSuccess={async (msg?: string) => handleFormSuccess(msg)}
           />
         </div>

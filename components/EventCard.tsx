@@ -19,6 +19,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import clsx from 'clsx'
+import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 
 type EventType = {
   _id: string
@@ -26,10 +27,8 @@ type EventType = {
   eventImage: string
   eventCode?: string
   dynamicStatus: string
-  startDate: string
-  startTime: string
-  endDate: string
-  endTime: string
+  startDateTime: string
+  endDateTime: string
   city: string
   state: string
   country: string
@@ -54,23 +53,31 @@ type EventCardProps = {
 export default function EventCard({ event }: EventCardProps) {
   const router = useRouter()
 
-  // --- Status styles ---
-  const statusMap: Record<
-    string,
-    { color: string; icon: JSX.Element; label?: string }
-  > = {
+  /* ✅ FORMAT DATES (FIXED POSITION) */
+  const formattedStart = event.startDateTime
+    ? getIndianFormattedDate(new Date(event.startDateTime))
+    : "-"
+
+  const formattedEnd = event.endDateTime
+    ? getIndianFormattedDate(new Date(event.endDateTime))
+    : "-"
+
+  /* ✅ STATUS MAP (ONLY 3 STATES) */
+  const statusMap: Record<string, { color: string; icon: JSX.Element; label?: string }> = {
     Live: {
-      color: 'bg-green-100 text-green-700',
+      color: "bg-green-100 text-green-700",
       icon: <Check className="h-5 w-5 mr-1" />,
+      label: "Live",
     },
-    Running: {
-      color: 'bg-blue-100 text-blue-700',
+    Upcoming: {
+      color: "bg-purple-100 text-purple-700",
       icon: <Clock3 className="h-5 w-5 mr-1" />,
+      label: "Upcoming",
     },
     Past: {
-      color: 'bg-orange-100 text-orange-700',
+      color: "bg-orange-100 text-orange-700",
       icon: <History className="h-5 w-5 mr-1" />,
-      label: 'Completed',
+      label: "Past",
     },
   }
 
@@ -139,13 +146,13 @@ export default function EventCard({ event }: EventCardProps) {
         </div>
 
         {/* Date/Time */}
-        <div className="flex items-center gap-2">
-          <Calendar size={16} />
-          <span>
-            {event.startDate} {event.startTime} → {event.endDate}{' '}
-            {event.endTime}
-          </span>
-        </div>
+        {/* ✅ FIXED DATE */}
+          <div className="flex items-center gap-2">
+            <Calendar size={16} />
+            <span>
+              {formattedStart} - {formattedEnd}
+            </span>
+          </div>
 
         {/* Organizer + Department */}
         <div className="flex items-center gap-4 flex-wrap">
