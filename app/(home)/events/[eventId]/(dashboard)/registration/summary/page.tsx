@@ -60,9 +60,9 @@ async function generatePremiumBadgePNG(registration: any) {
   ? getIndianFormattedDate(new Date(event.startDateTime))
   : "Invalid Date"
   
-  const end = event?.endtDateTime
+  const end = event?.endDateTime
   ? getIndianFormattedDate(new Date(event.endDateTime))
-  : "Invalid Date"
+  : "Invalid Date";
 
     const regNum =
       registration.regNum || `REG-${registration._id || ""}`;
