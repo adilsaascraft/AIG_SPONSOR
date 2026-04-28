@@ -19,7 +19,7 @@ export default function EventBadge({
   start,
   end,
   qrSrc,
-  role = "SPONSOR",
+  role = "Delegate",
 }: EventBadgeProps) {
   return (
     <div

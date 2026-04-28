@@ -4,7 +4,7 @@ import RegistrationSummaryCard from "@/components/RegistrationSummaryCard";
 import React, { useMemo, useState, useEffect } from "react";
 import useSWR from "swr";
 import { useParams } from "next/navigation";
-import  {fetcher}  from "@/lib/fetcher";
+import { fetcher } from "@/lib/fetcher";
 import { DataTable } from "@/components/DataTable";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -18,11 +18,12 @@ import {
   SelectTrigger,
   SelectValue,
   SelectContent,
-  SelectItem
+  SelectItem,
 } from "@/components/ui/select";
 import EventBadge from "@/components/Badge";
 import { createRoot } from "react-dom/client";
 
+/* ================= HELPERS ================= */
 
 function getHiddenContainer() {
   let container = document.getElementById("hidden-badge-container");
@@ -35,7 +36,7 @@ function getHiddenContainer() {
       position: "fixed",
       top: "-9999px",
       left: "-9999px",
-      display: "inline-block", // ✅ FIX
+      display: "inline-block",
       opacity: "0",
       pointerEvents: "none",
       zIndex: "-99999",
@@ -47,6 +48,18 @@ function getHiddenContainer() {
   return container;
 }
 
+// ✅ FIX 1: ADD THIS FUNCTION (MISSING BEFORE)
+async function waitForImageLoad(src: string) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.src = src;
+    img.onload = resolve;
+    img.onerror = reject;
+  });
+}
+
+/* ================= BADGE GENERATION ================= */
+
 async function generatePremiumBadgePNG(registration: any) {
   try {
     const event = registration?.eventId || {};
@@ -57,17 +70,17 @@ async function generatePremiumBadgePNG(registration: any) {
     container.appendChild(wrapper);
 
     const start = event?.startDateTime
-  ? getIndianFormattedDate(new Date(event.startDateTime))
-  : "Invalid Date"
-  
-  const end = event?.endDateTime
-  ? getIndianFormattedDate(new Date(event.endDateTime))
-  : "Invalid Date";
+      ? getIndianFormattedDate(new Date(event.startDateTime))
+      : "Invalid Date";
+
+    const end = event?.endDateTime
+      ? getIndianFormattedDate(new Date(event.endDateTime))
+      : "Invalid Date";
 
     const regNum =
       registration.regNum || `REG-${registration._id || ""}`;
 
-    // QR
+    /* ================= QR ================= */
     const QRCode = (await import("qrcode")).default;
     const canvas = document.createElement("canvas");
 
@@ -78,32 +91,43 @@ async function generatePremiumBadgePNG(registration: any) {
 
     const qrSrc = canvas.toDataURL("image/png");
 
-    // Render badge
+    // ✅ Ensure QR is fully ready
+    await waitForImageLoad(qrSrc);
+
+    /* ================= RENDER ================= */
     const rootDiv = document.createElement("div");
     wrapper.appendChild(rootDiv);
 
     const root = createRoot(rootDiv);
 
     root.render(
-     <EventBadge
-  name={registration.name}
-  prefix={registration.prefix}
-  regNum={regNum}
-  eventName={event?.eventName || "Event"}
-  start={start}
-  end={end}
-  qrSrc={qrSrc}
-  role="SPONSOR"
-/>
+      <EventBadge
+        name={registration.name}
+        prefix={registration.prefix}
+        regNum={regNum}
+        eventName={event?.eventName || "Event"}
+        start={start}
+        end={end}
+        qrSrc={qrSrc}
+        role="Delegate"
+      />
     );
 
-    await new Promise((r) => setTimeout(r, 300));
+    // ✅ FIX 2: Wait properly for React render
+    await new Promise((resolve) => setTimeout(resolve, 120));
 
     const badgeNode = wrapper.querySelector("#badge-root");
 
     if (!badgeNode) throw new Error("Badge not found");
 
-    // ✅ FINAL FIX: capture ONLY badge
+    // ✅ FIX 3: Strong QR validation
+    const images = badgeNode.querySelectorAll("img");
+
+    if (!images || images.length === 0) {
+      throw new Error("QR not rendered yet");
+    }
+
+    /* ================= PNG ================= */
     const dataUrl = await toPng(badgeNode as HTMLElement, {
       pixelRatio: 3,
       backgroundColor: "#ffffff",
@@ -129,11 +153,16 @@ async function generatePremiumBadgePNG(registration: any) {
   }
 }
 
+/* ================= SORT HEADER ================= */
+
 function sortableHeader(label: string) {
   const HeaderComponent = ({ column }: any) => {
     const sorted = column.getIsSorted();
     return (
-      <Button variant="ghost" onClick={() => column.toggleSorting(sorted === "asc")}>
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(sorted === "asc")}
+      >
         {label}
         {sorted === "asc" && <ArrowUp className="h-4 w-4 ml-2" />}
         {sorted === "desc" && <ArrowDown className="h-4 w-4 ml-2" />}
@@ -145,18 +174,68 @@ function sortableHeader(label: string) {
   return HeaderComponent;
 }
 
+
+// Skeleton loading 
+
+function TableSkeleton() {
+  return (
+    <div className="border rounded-md">
+      <div className="divide-y">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="grid grid-cols-10 gap-4 p-4 animate-pulse">
+            {Array.from({ length: 10 }).map((_, j) => (
+              <div
+                key={j}
+                className="h-4 bg-gray-200 rounded"
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FilterSkeleton() {
+  return (
+    <div className="flex items-center gap-3 mt-6 mb-3 animate-pulse">
+      <div className="h-4 w-32 bg-gray-200 rounded" />
+      <div className="h-10 w-[140px] bg-gray-200 rounded" />
+      <div className="h-10 w-[120px] bg-gray-200 rounded" />
+    </div>
+  );
+}
+
+function HeaderSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse">
+      <div className="h-6 w-40 bg-gray-200 rounded" />
+      <div className="h-24 bg-gray-200 rounded" />
+    </div>
+  );
+}
+
+/* ================= PAGE ================= */
+
 export default function RegistrationSummaryPage() {
   const { eventId } = useParams();
+  const [loadingId, setLoadingId] = useState<string | null>(null);
 
-  const { data } = useSWR(
-    eventId ? `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/event/${eventId}/registrations` : null,
+  const { data, isLoading } = useSWR(
+    eventId
+      ? `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/event/${eventId}/registrations`
+      : null,
     fetcher
   );
 
   const registrations = useMemo(() => data?.data ?? [], [data]);
 
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(
+    new Date().getMonth()
+  );
+  const [selectedYear, setSelectedYear] = useState(
+    new Date().getFullYear()
+  );
 
   useEffect(() => {
     if (registrations.length > 0) {
@@ -169,7 +248,10 @@ export default function RegistrationSummaryPage() {
   const filteredRegistrations = useMemo(() => {
     return registrations.filter((reg: any) => {
       const d = new Date(reg.createdAt);
-      return d.getMonth() === selectedMonth && d.getFullYear() === selectedYear;
+      return (
+        d.getMonth() === selectedMonth &&
+        d.getFullYear() === selectedYear
+      );
     });
   }, [registrations, selectedMonth, selectedYear]);
 
@@ -179,32 +261,50 @@ export default function RegistrationSummaryPage() {
       header: ({ table }) => (
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
-          onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+          onCheckedChange={(v) =>
+            table.toggleAllPageRowsSelected(!!v)
+          }
         />
       ),
       cell: ({ row }) => (
-        <Checkbox checked={row.getIsSelected()} onCheckedChange={(v) => row.toggleSelected(!!v)} />
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(v) => row.toggleSelected(!!v)}
+        />
       ),
     },
     {
       accessorKey: "regNum",
       header: sortableHeader("Registration No."),
-      cell: ({ row }) => <span className="font-semibold">{row.original.regNum}</span>,
+      cell: ({ row }) => (
+        <span className="font-semibold">
+          {row.original.regNum}
+        </span>
+      ),
     },
     { accessorKey: "name", header: sortableHeader("Attendee Name") },
     { accessorKey: "gender", header: sortableHeader("Gender") },
     {
       accessorKey: "registrationSlabId.slabName",
       header: "Category",
-      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Sponsor"}</span>,
+      cell: ({ row }) => (
+        <span>
+          {row.original.registrationSlabId?.slabName ||
+            "Delegate"}
+        </span>
+      ),
     },
     {
       accessorKey: "email",
       header: "Contact Details",
       cell: ({ row }) => (
         <div>
-          <div className="font-medium">{row.original.email}</div>
-          <div className="text-sm text-gray-500">{row.original.mobile}</div>
+          <div className="font-medium">
+            {row.original.email}
+          </div>
+          <div className="text-sm text-gray-500">
+            {row.original.mobile}
+          </div>
         </div>
       ),
     },
@@ -221,11 +321,18 @@ export default function RegistrationSummaryPage() {
         return (
           <Button
             size="sm"
+            disabled={loadingId === reg._id}
             className="flex items-center gap-2 bg-sky-700 hover:bg-sky-800 text-white"
-            onClick={() => generatePremiumBadgePNG(reg)}
+            onClick={async () => {
+              setLoadingId(reg._id);
+              await generatePremiumBadgePNG(reg);
+              setLoadingId(null);
+            }}
           >
             <Download className="w-4 h-4" />
-            Download Badge
+            {loadingId === reg._id
+              ? "Generating Badge..."
+              : "Download Badge"}
           </Button>
         );
       },
@@ -234,59 +341,79 @@ export default function RegistrationSummaryPage() {
 
   return (
     <div className="p-4">
-      <h1 className="text-2xl font-bold">Summary</h1>
+      {isLoading ? (
+        <HeaderSkeleton />
+      ) : (
+        <>
+          <h1 className="text-2xl font-bold">Summary</h1>
+          <RegistrationSummaryCard />
+        </>
+      )}
 
-      <RegistrationSummaryCard />
-
-      {/* MONTH FILTER */}
+       {isLoading ? (
+  <FilterSkeleton />
+) : (
       <div className="flex items-center gap-3 mt-6 mb-3">
-  <label className="font-medium">Filter by Month:</label>
+        <label className="font-medium">Filter by Month:</label>
 
-  {/* Month Select (Shadcn) */}
-  <Select
-    value={String(selectedMonth)}
-    onValueChange={(value) => setSelectedMonth(Number(value))}
-  >
-    <SelectTrigger className="w-[140px]">
-      <SelectValue placeholder="Select Month" />
-    </SelectTrigger>
-    <SelectContent>
-      {Array.from({ length: 12 }).map((_, i) => (
-        <SelectItem key={i} value={String(i)}>
-          {new Date(2025, i, 1).toLocaleString("en-US", { month: "long" })}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
+        <Select
+          value={String(selectedMonth)}
+          onValueChange={(value) =>
+            setSelectedMonth(Number(value))
+          }
+        >
+          <SelectTrigger className="w-[140px]">
+            <SelectValue placeholder="Select Month" />
+          </SelectTrigger>
+          <SelectContent>
+            {Array.from({ length: 12 }).map((_, i) => (
+              <SelectItem key={i} value={String(i)}>
+                {new Date(2025, i, 1).toLocaleString("en-US", {
+                  month: "long",
+                })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-  {/* Year Select (Shadcn) */}
-  <Select
-    value={String(selectedYear)}
-    onValueChange={(value) => setSelectedYear(Number(value))}
-  >
-    <SelectTrigger className="w-[120px]">
-      <SelectValue placeholder="Select Year" />
-    </SelectTrigger>
-    <SelectContent>
-      {[2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040].map((yr) => (
-        <SelectItem key={yr} value={String(yr)}>
-          {yr}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-</div>
-
+        <Select
+          value={String(selectedYear)}
+          onValueChange={(value) =>
+            setSelectedYear(Number(value))
+          }
+        >
+          <SelectTrigger className="w-[120px]">
+            <SelectValue placeholder="Select Year" />
+          </SelectTrigger>
+          <SelectContent>
+            {[2026, 2027, 2028, 2029, 2030].map((yr) => (
+              <SelectItem key={yr} value={String(yr)}>
+                {yr}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      )}
 
       <h2 className="text-xl font-semibold my-3">
         Registrations for{" "}
-        {new Date(selectedYear, selectedMonth).toLocaleString("en-US", {
-          month: "long",
-          year: "numeric",
-        })}
+        {new Date(selectedYear, selectedMonth).toLocaleString(
+          "en-US",
+          {
+            month: "long",
+            year: "numeric",
+          }
+        )}
       </h2>
-
-      <DataTable data={filteredRegistrations} columns={columns} />
+        {isLoading ? (
+  <TableSkeleton />
+) : (
+      <DataTable
+        data={filteredRegistrations}
+        columns={columns}
+      />
+      )}
     </div>
   );
 }
