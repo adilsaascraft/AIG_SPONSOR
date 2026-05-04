@@ -22,36 +22,12 @@ import clsx from 'clsx'
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 import CountdownTimer from './CountdownTimer'
 import EventProgressBar from './EventProgressBar'
+import { EventType } from "@/types/event"
 
-type EventType = {
-  _id: string
-  eventName: string
-  eventImage: string
-  eventCode?: string
-  dynamicStatus: string
-  startDateTime: string
-  endDateTime: string
-  city: string
-  state: string
-  country: string
-  eventType: string
-  eventCategory: string
-  venueName: {
-    venueName: string
-    venueAddress?: string
-  }
-  organizer: {
-    organizerName: string
-  }
-  department: {
-    departmentName: string
-  }
-}
 
 type EventCardProps = {
   event: EventType
 }
-
 export default function EventCard({ event }: EventCardProps) {
   const router = useRouter()
 
@@ -152,6 +128,28 @@ export default function EventCard({ event }: EventCardProps) {
                   {event.department?.departmentName}
                 </span>
               </div>
+            </div>
+            <div className="flex items-center gap-4 text-gray-700">
+              <div className="flex items-center gap-1">
+                <Layers size={14} />
+                <span className="truncate">
+                  {event.groupName?.groupName}
+                </span>
+              </div>
+
+              {event.brochureUpload && (
+                <div className="flex items-center gap-1">
+                  <FileText size={14} />
+                  <a
+                    href={event.brochureUpload}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-700 hover:underline"
+                  >
+                    View Brochure
+                  </a>
+                </div>
+              )}
             </div>
 
            
