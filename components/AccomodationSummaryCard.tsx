@@ -1,190 +1,276 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { Users, ClipboardCheck, Clock } from "lucide-react";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 
 // --------------------
-// Count-Up Animation Hook
+// Types
 // --------------------
-function useCountUp(value: number, duration = 800) {
-  const [displayValue, setDisplayValue] = useState(0);
+type DateWise = {
+  hotelName: string;
+  date: string;
+  totalQuota: number;
+  used: number;
+  remaining: number;
+};
 
-  useEffect(() => {
-    let start = 0;
-    const end = value;
-    const increment = end / (duration / 16);
+type HotelWise = {
+  hotelName: string;
+  totalQuota: number;
+  used: number;
+  remaining: number;
+};
 
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= end) {
-        setDisplayValue(end);
-        clearInterval(timer);
-      } else {
-        setDisplayValue(Math.floor(start));
-      }
-    }, 16);
+type ApiResponse = {
+  dateWise: DateWise[];
+  hotelWise: HotelWise[];
+};
 
-    return () => clearInterval(timer);
-  }, [value, duration]);
+// --------------------
+// Utils
+// --------------------
+const groupByHotel = (data: DateWise[]) => {
+  return data.reduce((acc, item) => {
+    if (!acc[item.hotelName]) acc[item.hotelName] = [];
+    acc[item.hotelName].push(item);
+    return acc;
+  }, {} as Record<string, DateWise[]>);
+};
 
-  return displayValue;
-}
+// --------------------
+// Page
+// --------------------
+export default function AccommodationSummaryPage() {
+  const params = useParams();
 
-export default function RegistrationSummaryCard() {
-  const { eventId } = useParams();
+  // ✅ Safe param extraction (prevents undefined/array issues)
+  const eventId =
+    params?.eventId && !Array.isArray(params.eventId)
+      ? params.eventId
+      : null;
 
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<ApiResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   // ---------------------------
-  // Fetch Quota Summary API
+  // Fetch
   // ---------------------------
   const loadSummary = async () => {
     try {
       const token = localStorage.getItem("token");
-      setLoading(true);
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/event/${eventId}/quota-summary`,
-        {
-          headers: { Authorization: token ? `Bearer ${token}` : "" },
-        }
-      );
+      const url = `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/events/${eventId}/accomodation-summary`;
+
+      const res = await fetch(url, {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
 
       const result = await res.json();
 
       if (!res.ok || !result.success) {
-        toast.error(result.message || "Failed to load summary");
-        return;
+        throw new Error(result.message || "Failed to fetch");
       }
 
       setData(result.data);
-    } catch (error) {
-      console.error("Quota summary error:", error);
-      toast.error("Server error while fetching summary.");
+    } catch (error: any) {
+      console.error("🔥 FETCH ERROR:", error);
+      toast.error(error.message || "Failed to fetch data");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (eventId) loadSummary();
+    if (!eventId) return;
+    loadSummary();
   }, [eventId]);
 
   // ---------------------------
-  // Animated Numbers
+  // Derived
   // ---------------------------
-  const totalQuota = useCountUp(data?.totalQuota || 0);
-  const approved = useCountUp(data?.usedRegistrations || 0);
-  const pending = useCountUp(data?.remainingQuota || 0);
+  const groupedData = useMemo(
+    () => groupByHotel(data?.dateWise || []),
+    [data]
+  );
 
   // ---------------------------
-  // Progress Bar Calculation
+  // Early states
   // ---------------------------
-  const progress =
-    data?.totalQuota > 0
-      ? Math.round((data.usedRegistrations / data.totalQuota) * 100)
-      : 0;
+  if (!eventId) return null;
 
-  const startDate = data?.startDate
-    ? getIndianFormattedDate(new Date(data.startDate))
-    : "-";
+  if (loading) {
+    return (
+      <div className="p-4 space-y-6">
+        <Skeleton className="h-8 w-48" />
 
-  const endDate = data?.endDate
-    ? getIndianFormattedDate(new Date(data.endDate))
-    : "-";
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+        </div>
 
+        <Skeleton className="h-40 w-full" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <p className="text-center text-gray-500 py-10">
+        No data available
+      </p>
+    );
+  }
+
+  // ---------------------------
+  // UI
+  // ---------------------------
   return (
-    <div className="flex flex-col gap-4 py-4">
-      <div className="grid auto-rows-min gap-6 md:grid-cols-3">
+    <div className="flex flex-col gap-6 py-4 px-4">
+      {/* Heading */}
+      <h1 className="text-2xl font-bold text-sky-800">
+        Accommodation Summary
+      </h1>
 
-        {/* ------------- CARD 1 ------------- */}
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 shadow-sm hover:shadow-md transition">
-          <CardHeader className="text-center">
-            <CardTitle className="text-lg text-gray-700 flex items-center justify-center gap-2">
-              <Users className="w-5 h-5 text-blue-600" />
-              Total Accomodation Allotted
-            </CardTitle>
-          </CardHeader>
+      {/* ========================= */}
+      {/* HOTEL SUMMARY */}
+      {/* ========================= */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        {data.hotelWise.map((hotel) => {
+          const progress =
+            hotel.totalQuota > 0
+              ? Math.round((hotel.used / hotel.totalQuota) * 100)
+              : 0;
 
-          <CardContent className="text-center pb-6">
-            {loading ? (
-              <Skeleton className="h-7 w-24 mx-auto" />
-            ) : (
-              <p className="text-3xl font-bold text-gray-900">{totalQuota}</p>
-            )}
+          return (
+            <Card
+              key={hotel.hotelName}
+              className="shadow-md hover:shadow-xl transition duration-300 hover:-translate-y-1"
+            >
+              <CardHeader>
+                <CardTitle className="text-sky-800">
+                  🏨 {hotel.hotelName}
+                </CardTitle>
+              </CardHeader>
 
-            <p className="text-sm text-gray-600 mt-3">
-              Accomodation Starts From <strong>{startDate}</strong>
-            </p>
-          </CardContent>
-        </Card>
+              <CardContent>
+                <div className="grid grid-cols-3 text-center mb-3">
+                  <div>
+                    <p className="text-xs text-gray-500">Total</p>
+                    <p className="font-bold">{hotel.totalQuota}</p>
+                  </div>
 
-        {/* ------------- CARD 2 ------------- */}
-        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 shadow-sm hover:shadow-md transition">
-          <CardHeader className="text-center">
-            <CardTitle className="text-lg text-gray-700 flex items-center justify-center gap-2">
-              <ClipboardCheck className="w-5 h-5 text-green-600" />
-              Approved Accomodation
-            </CardTitle>
-          </CardHeader>
+                  <div>
+                    <p className="text-xs text-green-600">Used</p>
+                    <p className="font-bold">{hotel.used}</p>
+                  </div>
 
-          <CardContent className="text-center pb-6">
-            {loading ? (
-              <Skeleton className="h-7 w-24 mx-auto" />
-            ) : (
-              <p className="text-3xl font-bold text-gray-900">{approved}</p>
-            )}
-
-            <p className="text-sm text-gray-600 mt-3">
-              Today: <strong>{getIndianFormattedDate()}</strong>
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* ------------- CARD 3 ------------- */}
-        <Card className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200 shadow-sm hover:shadow-md transition">
-          <CardHeader className="text-center">
-            <CardTitle className="text-lg text-gray-700 flex items-center justify-center gap-2">
-              <Clock className="w-5 h-5 text-yellow-600" />
-              Remaining Accomodation
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent className="text-center pb-6">
-            {loading ? (
-              <Skeleton className="h-7 w-24 mx-auto" />
-            ) : (
-              <p className="text-3xl font-bold text-gray-900">{pending}</p>
-            )}
-
-            <p className="text-sm text-gray-600 mt-3">
-              Valid Till <strong>{endDate}</strong>
-            </p>
-
-            {/* Progress Bar */}
-            {!loading && (
-              <div className="mt-4">
-                <div className="w-full bg-gray-300 rounded-full h-3">
-                  <div
-                    className="bg-yellow-500 h-3 rounded-full transition-all"
-                    style={{ width: `${progress}%` }}
-                  ></div>
+                  <div>
+                    <p className="text-xs text-yellow-600">
+                      Remaining
+                    </p>
+                    <p className="font-bold">{hotel.remaining}</p>
+                  </div>
                 </div>
 
-                <p className="text-xs text-gray-700 mt-1">
-                  {progress}% accomodations completed
+                {/* Progress */}
+                <div className="w-full bg-gray-200 h-2 rounded-full">
+                  <div
+                    className="bg-sky-800 h-2 rounded-full transition-all"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+
+                <p className="text-xs text-right mt-1 text-gray-600">
+                  {progress}% used
                 </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
+
+      {/* ========================= */}
+      {/* DATE-WISE BREAKDOWN */}
+      {/* ========================= */}
+      {Object.keys(groupedData).length === 0 ? (
+        <p className="text-center text-gray-500">
+          No accommodation data found.
+        </p>
+      ) : (
+        Object.entries(groupedData).map(([hotelName, records]) => {
+          const sorted = [...records].sort(
+            (a, b) =>
+              new Date(a.date).getTime() -
+              new Date(b.date).getTime()
+          );
+
+          return (
+            <Card
+              key={hotelName}
+              className="shadow-md border hover:shadow-lg transition"
+            >
+              <CardHeader>
+                <CardTitle className="text-sky-800">
+                  🏨 {hotelName}
+                </CardTitle>
+              </CardHeader>
+
+              <CardContent>
+                <div className="space-y-2">
+                  {sorted.map((item, idx) => {
+                    const isFull = item.remaining === 0;
+
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex justify-between items-center p-3 rounded-md border transition ${
+                          isFull
+                            ? "bg-red-50 border-red-200"
+                            : "bg-gray-50 hover:bg-sky-50"
+                        }`}
+                      >
+                        <span className="font-medium">
+                          {getIndianFormattedDate(
+                            new Date(item.date)
+                          )}
+                        </span>
+
+                        <span className="text-sm">
+                          {item.used}/{item.totalQuota}
+                        </span>
+
+                        <span
+                          className={`text-sm font-medium ${
+                            isFull
+                              ? "text-red-600"
+                              : "text-gray-600"
+                          }`}
+                        >
+                          {item.remaining} left
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })
+      )}
     </div>
   );
 }
