@@ -30,24 +30,8 @@ export default function NotFoundPage() {
         Oops! The page you are looking for does not exist or has been moved.
       </p>
 
-      {/* Links to Important Pages */}
-      <div className="flex flex-wrap justify-center gap-4 mb-6">
-        <Link href="/events">
-          <Button className="bg-background text-foreground">📅 Events</Button>
-        </Link>
-        <Link href="/hotel-details">
-          <Button className="bg-background text-foreground">🏨 Hotel</Button>
-        </Link>
-        <Link href="/venues">
-          <Button className="bg-background text-foreground">🏢 Venues</Button>
-        </Link>
-        <Link href="/announcements">
-          <Button className="bg-background text-foreground">🔕 Announcements</Button>
-        </Link>
-      </div>
-
       {/* Back Button */}
-      <Link href="/home">
+      <Link href="/events">
         <Button variant="secondary">← Go back to Home Page</Button>
       </Link>
     </motion.div>

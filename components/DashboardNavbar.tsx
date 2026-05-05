@@ -12,7 +12,7 @@ import {
   MoreVertical,
   LogOut,
 } from "lucide-react";
-import { getIndianFormattedDate } from "@/lib/formatIndianDate";
+import { formatShortDate } from "@/lib/formatIndianDate";
 import { apiRequest } from "@/lib/apiRequest";
 
 import {
@@ -39,13 +39,15 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 import { useBreakpoint } from "@/hooks/useDevice";
 
 // ---------------- Utilities ------------------
-const getStatusClass = (status: string) =>
-  ({
-    live: "bg-green-100 text-green-700",
-    completed: "bg-blue-100 text-blue-700",
-    running: "bg-yellow-100 text-yellow-700",
-  }[status?.toLowerCase()] || "bg-gray-100 text-gray-600");
+const getStatusClass = (status: string) => {
+  const map: Record<string, string> = {
+    Live: "bg-green-100 text-green-700 border-green-200",
+    Upcoming: "bg-purple-100 text-purple-700 border-purple-200",
+    Past: "bg-orange-100 text-orange-700 border-orange-200",
+  };
 
+  return map[status] || "bg-gray-100 text-gray-700";
+};
 
 
 
@@ -59,12 +61,12 @@ export default function DashboardNavbar() {
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
 
   const formattedStart = eventData?.startDateTime
-  ? getIndianFormattedDate(new Date(eventData.startDateTime))
-  : ""
+    ? formatShortDate(new Date(eventData.startDateTime))
+    : ""
 
-const formattedEnd = eventData?.endDateTime
-  ? getIndianFormattedDate(new Date(eventData.endDateTime))
-  : ""
+  const formattedEnd = eventData?.endDateTime
+    ? formatShortDate(new Date(eventData.endDateTime))
+    : ""
 
   // Show dropdown BELOW 1280px (NOT lg 1024px)
   const isDesktop = breakpoint === "xl" || breakpoint === "xl2" || breakpoint === "2xl";
@@ -94,34 +96,34 @@ const formattedEnd = eventData?.endDateTime
 
   // Logout
   const handleLogout = async () => {
-  setLoading(true);
+    setLoading(true);
 
-  try {
-    await apiRequest<null, { success: boolean; message: string }>({
-      endpoint: "/api/sponsors/logout",
-      method: "POST",
+    try {
+      await apiRequest<null, { success: boolean; message: string }>({
+        endpoint: "/api/sponsors/logout",
+        method: "POST",
 
-      onSuccess: () => {
-        // ✅ Clear storage
-        localStorage.removeItem("token");
+        onSuccess: () => {
+          // ✅ Clear storage
+          localStorage.removeItem("token");
 
-        // ✅ Clear SWR cache
-        globalMutate(() => true, undefined, { revalidate: false });
+          // ✅ Clear SWR cache
+          globalMutate(() => true, undefined, { revalidate: false });
 
-        // ✅ UI updates
-      
-        setLogoutDialogOpen(false);
+          // ✅ UI updates
 
-        router.push("/login");
-      },
-    });
-  } catch (err: any) {
-    console.error("Logout failed:", err.message);
-    alert(err.message || "Logout failed");
-  } finally {
-    setLoading(false);
-  }
-};
+          setLogoutDialogOpen(false);
+
+          router.push("/login");
+        },
+      });
+    } catch (err: any) {
+      console.error("Logout failed:", err.message);
+      alert(err.message || "Logout failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <header
@@ -129,7 +131,7 @@ const formattedEnd = eventData?.endDateTime
       w-full text-white
       bg-gradient-to-r from-[#0A0E80] via-[#0E3C96] to-[#75a8f2]
       dark:from-[#1a1a1a] dark:via-[#222] dark:to-[#444]
-      shadow-md sticky top-0 z-50
+      shadow-md sticky top-0 z-[99999]
       "
     >
       <div className="flex items-center justify-between h-[70px] px-4 sm:px-6">
@@ -164,11 +166,12 @@ const formattedEnd = eventData?.endDateTime
               {eventData?.dynamicStatus && (
                 <span
                   className={`
-                    hidden sm:inline px-2 py-1 rounded-full text-xs font-semibold
-                    ${getStatusClass(eventData.dynamicStatus)}
-                  `}
+      hidden sm:inline
+      px-3 py-1 rounded-full text-xs font-semibold border
+      ${getStatusClass(eventData.dynamicStatus)}
+    `}
                 >
-                  {eventData.dynamicStatus.toUpperCase()}
+                  {eventData.dynamicStatus}
                 </span>
               )}
             </div>
@@ -176,7 +179,7 @@ const formattedEnd = eventData?.endDateTime
             {eventData && (
               <div className="flex items-center text-xs sm:text-sm text-white/90 gap-2 flex-wrap">
                 <span>
-                 {`${formattedStart} - ${formattedEnd}`}
+                  {`${formattedStart} - ${formattedEnd}`}
                 </span>
                 <span className="hidden sm:inline">|</span>
                 <span className="flex items-center gap-1">
@@ -191,32 +194,6 @@ const formattedEnd = eventData?.endDateTime
         {/* -------------- RIGHT (Desktop) -------------- */}
         {!showDropdown && (
           <div className="flex items-center gap-4">
-            <HoverCard>
-              <HoverCardTrigger>
-                <HelpCircle className="cursor-pointer" size={20} />
-              </HoverCardTrigger>
-              <HoverCardContent className="p-4 w-72 text-sm rounded-md shadow border bg-white dark:bg-gray-800 space-y-3">
-                <div className="font-semibold">Need Help?</div>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Reach out for any assistance:
-                </p>
-
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Mail size={16} className="text-blue-600" />
-                    <a className="text-blue-600 hover:underline" href="mailto:support@saascraft.studio">
-                      support@saascraft.studio
-                    </a>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Phone size={16} className="text-blue-600" />
-                    <a className="text-blue-600 hover:underline" href="tel:+917331131070">
-                      +91 73311 31070
-                    </a>
-                  </div>
-                </div>
-              </HoverCardContent>
-            </HoverCard>
 
             <button
               onClick={() => setLogoutDialogOpen(true)}
@@ -236,13 +213,13 @@ const formattedEnd = eventData?.endDateTime
               </button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" className="w-48 bg-white">
+            <DropdownMenuContent
+  align="end"
+  className="w-48 bg-white z-[100000]"
+>
 
-              <DropdownMenuItem className="gap-2">
-                <HelpCircle size={14} /> Help
-              </DropdownMenuItem>
+              
 
-              <DropdownMenuSeparator />
 
               {/* Logout → open dialog */}
               <DropdownMenuItem

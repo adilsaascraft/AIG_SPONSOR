@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { getIndianFormattedDate } from "@/lib/formatIndianDate";
+import { formatShortDate} from "@/lib/formatIndianDate";
 
 // --------------------
 // Types
@@ -52,7 +52,6 @@ const groupByHotel = (data: DateWise[]) => {
 export default function AccommodationSummaryPage() {
   const params = useParams();
 
-  // ✅ Safe param extraction (prevents undefined/array issues)
   const eventId =
     params?.eventId && !Array.isArray(params.eventId)
       ? params.eventId
@@ -68,13 +67,14 @@ export default function AccommodationSummaryPage() {
     try {
       const token = localStorage.getItem("token");
 
-      const url = `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/events/${eventId}/accomodation-summary`;
-
-      const res = await fetch(url, {
-        headers: {
-          Authorization: token ? `Bearer ${token}` : "",
-        },
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/events/${eventId}/accomodation-summary`,
+        {
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        }
+      );
 
       const result = await res.json();
 
@@ -84,7 +84,6 @@ export default function AccommodationSummaryPage() {
 
       setData(result.data);
     } catch (error: any) {
-      console.error("🔥 FETCH ERROR:", error);
       toast.error(error.message || "Failed to fetch data");
     } finally {
       setLoading(false);
@@ -97,32 +96,36 @@ export default function AccommodationSummaryPage() {
   }, [eventId]);
 
   // ---------------------------
-  // Derived
+  // Aggregations (TOP)
   // ---------------------------
-  const groupedData = useMemo(
+  const totalQuota = data?.hotelWise.reduce((s, h) => s + h.totalQuota, 0) || 0;
+  const used = data?.hotelWise.reduce((s, h) => s + h.used, 0) || 0;
+  const remaining =
+    data?.hotelWise.reduce((s, h) => s + h.remaining, 0) || 0;
+
+  const progress =
+    totalQuota > 0 ? Math.round((used / totalQuota) * 100) : 0;
+
+  // ---------------------------
+  // Grouped date-wise
+  // ---------------------------
+  const grouped = useMemo(
     () => groupByHotel(data?.dateWise || []),
     [data]
   );
 
   // ---------------------------
-  // Early states
+  // Loading
   // ---------------------------
-  if (!eventId) return null;
-
   if (loading) {
     return (
       <div className="p-4 space-y-6">
         <Skeleton className="h-8 w-48" />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
+        <div className="grid md:grid-cols-3 gap-6">
+          <Skeleton className="h-32" />
+          <Skeleton className="h-32" />
+          <Skeleton className="h-32" />
         </div>
-
-        <Skeleton className="h-40 w-full" />
-        <Skeleton className="h-40 w-full" />
       </div>
     );
   }
@@ -139,138 +142,158 @@ export default function AccommodationSummaryPage() {
   // UI
   // ---------------------------
   return (
-    <div className="flex flex-col gap-6 py-4 px-4">
-      {/* Heading */}
-      <h1 className="text-2xl font-bold text-sky-800">
-        Accommodation Summary
-      </h1>
+    <div className="flex flex-col gap-8 py-4 px-4">
 
-      {/* ========================= */}
-      {/* HOTEL SUMMARY */}
-      {/* ========================= */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        {data.hotelWise.map((hotel) => {
-          const progress =
-            hotel.totalQuota > 0
-              ? Math.round((hotel.used / hotel.totalQuota) * 100)
-              : 0;
+      {/* ===================== */}
+      {/* TOP SUMMARY */}
+      {/* ===================== */}
+      <div className="grid md:grid-cols-3 gap-6">
 
-          return (
-            <Card
-              key={hotel.hotelName}
-              className="shadow-md hover:shadow-xl transition duration-300 hover:-translate-y-1"
-            >
-              <CardHeader>
-                <CardTitle className="text-sky-800">
-                  🏨 {hotel.hotelName}
-                </CardTitle>
-              </CardHeader>
+        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+          <CardHeader className="text-center">
+            <CardTitle>Total Rooms</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center">
+            <p className="text-3xl font-bold">{totalQuota}</p>
+          </CardContent>
+        </Card>
 
-              <CardContent>
-                <div className="grid grid-cols-3 text-center mb-3">
-                  <div>
-                    <p className="text-xs text-gray-500">Total</p>
-                    <p className="font-bold">{hotel.totalQuota}</p>
-                  </div>
+        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+          <CardHeader className="text-center">
+            <CardTitle>Occupied</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center">
+            <p className="text-3xl font-bold">{used}</p>
+          </CardContent>
+        </Card>
 
-                  <div>
-                    <p className="text-xs text-green-600">Used</p>
-                    <p className="font-bold">{hotel.used}</p>
-                  </div>
+        <Card className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200">
+          <CardHeader className="text-center">
+            <CardTitle>Available</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center">
+            <p className="text-3xl font-bold">{remaining}</p>
 
-                  <div>
-                    <p className="text-xs text-yellow-600">
-                      Remaining
-                    </p>
-                    <p className="font-bold">{hotel.remaining}</p>
-                  </div>
-                </div>
-
-                {/* Progress */}
-                <div className="w-full bg-gray-200 h-2 rounded-full">
-                  <div
-                    className="bg-sky-800 h-2 rounded-full transition-all"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-
-                <p className="text-xs text-right mt-1 text-gray-600">
-                  {progress}% used
-                </p>
-              </CardContent>
-            </Card>
-          );
-        })}
+            <div className="mt-3">
+              <div className="w-full bg-gray-300 h-3 rounded-full">
+                <div
+                  className="bg-yellow-500 h-3 rounded-full"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="text-xs mt-1">{progress}% used</p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* ========================= */}
-      {/* DATE-WISE BREAKDOWN */}
-      {/* ========================= */}
-      {Object.keys(groupedData).length === 0 ? (
-        <p className="text-center text-gray-500">
-          No accommodation data found.
-        </p>
-      ) : (
-        Object.entries(groupedData).map(([hotelName, records]) => {
-          const sorted = [...records].sort(
-            (a, b) =>
-              new Date(a.date).getTime() -
-              new Date(b.date).getTime()
-          );
+      {/* ===================== */}
+      {/* HOTEL WISE */}
+      {/* ===================== */}
+      <div>
+        <h2 className="text-xl font-semibold text-sky-800 mb-4">
+          Hotel Summary
+        </h2>
 
-          return (
-            <Card
-              key={hotelName}
-              className="shadow-md border hover:shadow-lg transition"
-            >
-              <CardHeader>
-                <CardTitle className="text-sky-800">
-                  🏨 {hotelName}
-                </CardTitle>
-              </CardHeader>
+        <div className="grid md:grid-cols-3 gap-6">
+          {data.hotelWise.map((hotel) => {
+            const p =
+              hotel.totalQuota > 0
+                ? Math.round((hotel.used / hotel.totalQuota) * 100)
+                : 0;
 
-              <CardContent>
-                <div className="space-y-2">
-                  {sorted.map((item, idx) => {
-                    const isFull = item.remaining === 0;
+            return (
+              <Card
+                key={hotel.hotelName}
+                className="bg-gradient-to-br from-sky-50 to-sky-100 border-sky-200"
+              >
+                <CardHeader className="text-center">
+                  <CardTitle>🏨 {hotel.hotelName}</CardTitle>
+                </CardHeader>
 
-                    return (
+                <CardContent className="text-center">
+                  <p className="text-lg font-semibold">
+                    {hotel.used} / {hotel.totalQuota}
+                  </p>
+
+                  <p className="text-sm text-gray-600">
+                    Remaining: {hotel.remaining}
+                  </p>
+
+                  <div className="mt-2">
+                    <div className="w-full bg-gray-300 h-2 rounded-full">
                       <div
-                        key={idx}
-                        className={`flex justify-between items-center p-3 rounded-md border transition ${
-                          isFull
-                            ? "bg-red-50 border-red-200"
-                            : "bg-gray-50 hover:bg-sky-50"
-                        }`}
-                      >
-                        <span className="font-medium">
-                          {getIndianFormattedDate(
-                            new Date(item.date)
-                          )}
-                        </span>
+                        className="bg-sky-600 h-2 rounded-full"
+                        style={{ width: `${p}%` }}
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
 
-                        <span className="text-sm">
-                          {item.used}/{item.totalQuota}
-                        </span>
+      {/* ===================== */}
+      {/* DATE WISE (GROUPED) */}
+      {/* ===================== */}
+      <div>
+        <h2 className="text-xl font-semibold text-sky-800 mb-4">
+          Date-wise Breakdown
+        </h2>
 
-                        <span
-                          className={`text-sm font-medium ${
-                            isFull
-                              ? "text-red-600"
-                              : "text-gray-600"
-                          }`}
-                        >
-                          {item.remaining} left
-                        </span>
+        {Object.entries(grouped).map(([hotel, records]) => (
+          <Card key={hotel} className="mb-6">
+            <CardHeader>
+              <CardTitle>🏨 {hotel}</CardTitle>
+            </CardHeader>
+
+            <CardContent>
+              <div className="grid md:grid-cols-3 gap-4">
+                {records.map((item, i) => {
+                  const p =
+                    item.totalQuota > 0
+                      ? Math.round(
+                          (item.used / item.totalQuota) * 100
+                        )
+                      : 0;
+
+                  return (
+                    <div
+                      key={i}
+                      className="p-4 rounded-md border bg-gray-50"
+                    >
+                      <p className="font-medium">
+                        {formatShortDate(
+                          new Date(item.date)
+                        )}
+                      </p>
+
+                      <p className="text-sm mt-1">
+                        {item.used}/{item.totalQuota}
+                      </p>
+
+                      <p className="text-xs text-gray-500">
+                        {item.remaining} left
+                      </p>
+
+                      <div className="mt-2">
+                        <div className="w-full bg-gray-300 h-2 rounded-full">
+                          <div
+                            className="bg-green-500 h-2 rounded-full"
+                            style={{ width: `${p}%` }}
+                          />
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })
-      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }

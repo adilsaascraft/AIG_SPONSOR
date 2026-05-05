@@ -85,99 +85,116 @@ export default function AccommodationQuotaPage() {
     }
   );
 
-  return (
-    <div className="p-4 space-y-6">
-      {/* 🔷 Heading */}
-      <h1 className="text-2xl font-bold text-sky-800">
-        Allotted Hotels
-      </h1>
+return (
+  <div className="p-4 space-y-6">
 
-      {/* Loading */}
-      {isLoading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-          <HotelCardSkeleton />
-          <HotelCardSkeleton />
-          <HotelCardSkeleton />
-        </div>
-      )}
+    {/* 🔷 Heading */}
+    <h1 className="text-2xl font-bold">
+      Allotted Hotels
+    </h1>
 
-      {/* Error */}
-      {error && (
-        <p className="text-red-500 text-center">
-          Failed to load accommodation data.
-        </p>
-      )}
+    {/* Loading */}
+    {isLoading && (
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <HotelCardSkeleton />
+        <HotelCardSkeleton />
+        <HotelCardSkeleton />
+      </div>
+    )}
 
-      {/* Empty */}
-      {!isLoading && data?.length === 0 && (
-        <p className="text-center text-gray-500">
-          No accommodation data found.
-        </p>
-      )}
+    {/* Error */}
+    {error && (
+      <p className="text-red-500 text-center">
+        Failed to load accommodation data.
+      </p>
+    )}
 
-      {/* Data */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        {data?.map((hotel) => (
-          <Card
-            key={hotel.hotelId}
-            className="shadow-md hover:shadow-xl transition duration-300 hover:-translate-y-1"
-          >
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-sky-800">
+    {/* Empty */}
+    {!isLoading && data?.length === 0 && (
+      <p className="text-center text-gray-500">
+        No accommodation data found.
+      </p>
+    )}
+
+    {/* Data */}
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+      {data?.map((hotel) => (
+        <Card
+          key={hotel.hotelId}
+          className="p-0 overflow-hidden border shadow-sm hover:shadow-lg transition duration-300"
+        >
+
+          {/* 🔹 Image Header */}
+          <div className="relative h-[250px] w-full">
+            <Image
+              src={hotel.hotelImage || "/placeholder.jpg"}
+              alt={hotel.hotelName}
+              fill
+              className="object-fit"
+            />
+          </div>
+
+          {/* 🔹 Card Content */}
+          <CardContent className="space-y-4 p-4">
+
+            {/* 🏨 HOTEL NAME (FIXED POSITION) */}
+            <div className="text-center">
+              <h2 className="text-lg font-semibold text-sky-800">
                 🏨 {hotel.hotelName}
-              </CardTitle>
-            </CardHeader>
+              </h2>
+            </div>
 
-            <CardContent>
-              {/* Image */}
-              <div className="w-full h-[250px] relative mb-4 overflow-hidden rounded-md">
-                <Image
-                  src={hotel.hotelImage || "/placeholder.jpg"}
-                  alt={hotel.hotelName}
-                  fill
-                  className="object-cover transition-transform duration-500 hover:scale-105"
-                />
+            {/* 🔹 Check-in / Check-out */}
+            <div className="grid grid-cols-2 gap-4 text-center bg-gray-50 rounded-md p-3">
+
+              <div>
+                <p className="text-xs text-gray-500">Check-In</p>
+                <p className="font-semibold text-sky-800">
+                  {hotel.checkinTime}
+                </p>
               </div>
 
-              {/* Timings */}
-              <div className="flex justify-between text-sm mb-4">
-                <span>
-                  Check-In:{" "}
-                  <strong className="text-sky-800">
-                    {hotel.checkinTime}
-                  </strong>
-                </span>
-                <span>
-                  Check-Out:{" "}
-                  <strong className="text-sky-800">
-                    {hotel.checkoutTime}
-                  </strong>
-                </span>
+              <div>
+                <p className="text-xs text-gray-500">Check-Out</p>
+                <p className="font-semibold text-sky-800">
+                  {hotel.checkoutTime}
+                </p>
               </div>
 
-              {/* Dates */}
-              <div className="space-y-2">
+            </div>
+
+            {/* 🔹 Dates Section */}
+            <div>
+              <p className="text-sm font-semibold text-gray-700 mb-2">
+                Availability
+              </p>
+
+              <div className="flex flex-wrap gap-2">
                 {hotel.dates.map((item) => (
                   <div
                     key={item.quotaId}
-                    className="flex justify-between items-center p-2 rounded-md border bg-gray-50 hover:bg-sky-50 transition"
+                    className="px-3 py-2 rounded-md bg-sky-50 border border-sky-200 text-sm"
                   >
-                    <span className="text-sm font-medium">
+                    <p className="font-medium text-gray-800">
                       {formatShortDate(
                         new Date(item.checkinDate)
                       )}
-                    </span>
+                    </p>
 
-                    <h3 className="text-sm font-semibold text-sky-800">
-                      <span className="text-black">No.of Quota:</span> {item.numberOfQuota}
-                    </h3>
+                    <p className="text-xs text-gray-600">
+                      {item.numberOfQuota} rooms
+                    </p>
                   </div>
                 ))}
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            </div>
+
+          </CardContent>
+        </Card>
+      ))}
+
     </div>
-  );
+  </div>
+);
 }
