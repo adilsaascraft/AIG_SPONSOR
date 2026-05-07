@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Users, ClipboardCheck, Clock } from "lucide-react";
-import { formatShortDate, getIndianFormattedDate} from "@/lib/formatIndianDate";
+import { getIndianFormattedDate} from "@/lib/formatIndianDate";
 
 // --------------------
 // Count-Up Animation Hook
@@ -91,12 +91,12 @@ export default function RegistrationSummaryCard() {
       ? Math.round((data.usedRegistrations / data.totalQuota) * 100)
       : 0;
 
-  const startDateTime = data?.startDate
-    ? formatShortDate(new Date(data.startDate))   
+  const startDateTime = data?.startDateTime
+    ? getIndianFormattedDate(new Date(data.startDateTime))   
     : "-";
 
-  const endDateTime = data?.endDate
-    ? formatShortDate(new Date(data.endDate))
+  const endDateTime = data?.endDateTime
+    ? getIndianFormattedDate(new Date(data.endDateTime))
     : "-";
 
   return (

@@ -2,7 +2,8 @@ import {
   Users,
   LucideIcon,
   FileText,
-  ArrowLeftIcon,
+  Home,
+  LayoutDashboard,
 } from 'lucide-react';
 
 interface SideTab {
@@ -14,9 +15,16 @@ interface SideTab {
 
 const sideTabs: SideTab[] = [
   {
-    name: 'Home',
-    icon: ArrowLeftIcon,
-    baseUrl: '',
+    name: "Home",
+    icon: Home,
+    baseUrl: "",
+    subtabs: [],
+  },
+
+  {
+    name: "Dashboard",
+    icon: LayoutDashboard,
+    baseUrl: "dashboard",
     subtabs: [],
   },
   {
@@ -34,7 +42,7 @@ const sideTabs: SideTab[] = [
     baseUrl: 'accomodation',
     subtabs: [
       { name: 'Summary', icon: FileText },
-      { name: 'All Accomodations', icon: FileText },
+      { name: 'Add Accomodations', icon: FileText },
       { name: 'Transfered Accomodations', icon: FileText },
       { name: 'Allotted Hotels', icon: FileText },
     ],
@@ -46,6 +54,7 @@ const sideTabs: SideTab[] = [
     subtabs: [
       { name: 'Summary', icon: FileText },
       { name: 'All Travels', icon: FileText },
+      { name: 'Transfered Travels', icon: FileText },
       { name: 'Travel Desk Support', icon: FileText },
     ],
   },

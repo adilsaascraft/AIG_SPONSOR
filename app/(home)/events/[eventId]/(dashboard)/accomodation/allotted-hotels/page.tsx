@@ -18,7 +18,7 @@ import { toast } from "sonner";
 // --------------------
 type DateQuota = {
   quotaId: string;
-  checkinDate: string;
+  checkinDateTime: string;
   numberOfQuota: number;
 };
 
@@ -149,14 +149,14 @@ return (
             <div className="grid grid-cols-2 gap-4 text-center bg-gray-50 rounded-md p-3">
 
               <div>
-                <p className="text-xs text-gray-500">Check-In</p>
+                <p className="text-xs text-gray-500">Standard Check-In Time</p>
                 <p className="font-semibold text-sky-800">
                   {hotel.checkinTime}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs text-gray-500">Check-Out</p>
+                <p className="text-xs text-gray-500">Standard Check-Out Time</p>
                 <p className="font-semibold text-sky-800">
                   {hotel.checkoutTime}
                 </p>
@@ -167,7 +167,7 @@ return (
             {/* 🔹 Dates Section */}
             <div>
               <p className="text-sm font-semibold text-gray-700 mb-2">
-                Availability
+                Alloted Rooms
               </p>
 
               <div className="flex flex-wrap gap-2">
@@ -178,7 +178,7 @@ return (
                   >
                     <p className="font-medium text-gray-800">
                       {formatShortDate(
-                        new Date(item.checkinDate)
+                        new Date(item.checkinDateTime)
                       )}
                     </p>
 

@@ -40,7 +40,7 @@ import {
   ChevronsUpDown,
 } from "@/lib/imports";
 
-import { AllTravelSchema, AllTravelValues } from "@/validations/travelSchema";
+import { AllTravelSchema} from "@/validations/travelSchema";
 import InputWithIcon from "@/components/InputWithIcon";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { FaMap } from "react-icons/fa";

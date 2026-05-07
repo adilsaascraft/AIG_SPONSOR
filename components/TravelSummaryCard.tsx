@@ -91,12 +91,12 @@ export default function TravelSummaryCard() {
    ? Math.round((data.usedTravel / data.totalQuota) * 100)
    : 0;
 
- const startDate = data?.startDate
-  ? getIndianFormattedDate(new Date(data.startDate))
+ const startDateTime = data?.startDateTime
+  ? getIndianFormattedDate(new Date(data.startDateTime))
   : "-";
 
- const endDate = data?.endDate
-  ? getIndianFormattedDate(new Date(data.endDate))
+ const endDateTime = data?.endDateTime
+  ? getIndianFormattedDate(new Date(data.endDateTime))
   : "-";
 
  return (
@@ -120,7 +120,7 @@ export default function TravelSummaryCard() {
       )}
 
       <p className="text-sm text-gray-600 mt-3">
-       Starts From <strong>{startDate}</strong>
+       Starts From <strong>{startDateTime}</strong>
       </p>
      </CardContent>
     </Card>
@@ -181,7 +181,7 @@ export default function TravelSummaryCard() {
       )}
 
       <p className="text-sm text-gray-600 mt-3">
-       Valid Till <strong>{endDate}</strong>
+       Valid Till <strong>{endDateTime}</strong>
       </p>
 
       {/* Progress */}

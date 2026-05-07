@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins, Francois_One } from "next/font/google";
 import "./globals.css";
-
+import { Toaster } from "sonner";
 
 // Fonts
 const poppins = Poppins({
@@ -34,6 +34,15 @@ export default function RootLayout({
         className={`${poppins.variable} ${francoisOne.variable} antialiased`}
       >
         {children}
+         {/* =========================================
+       * TOASTER
+       * ========================================= */}
+
+      <Toaster
+        richColors
+        position="bottom-right"
+        closeButton
+      />
       </body>
     </html>
   );

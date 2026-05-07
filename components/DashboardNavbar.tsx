@@ -5,9 +5,6 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  HelpCircle,
-  Mail,
-  Phone,
   MapPin,
   MoreVertical,
   LogOut,
@@ -20,7 +17,6 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 
 import {
@@ -35,7 +31,6 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { mutate as globalMutate } from "swr";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 import { useBreakpoint } from "@/hooks/useDevice";
 
 // ---------------- Utilities ------------------

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { formatShortDate} from "@/lib/formatIndianDate";
+import { formatShortDate, getIndianFormattedDate} from "@/lib/formatIndianDate";
 
 // --------------------
 // Types
@@ -142,7 +142,7 @@ export default function AccommodationSummaryPage() {
   // UI
   // ---------------------------
   return (
-    <div className="flex flex-col gap-8 py-4 px-4">
+    <div className="flex flex-col gap-8 py-4">
 
       {/* ===================== */}
       {/* TOP SUMMARY */}
@@ -151,28 +151,31 @@ export default function AccommodationSummaryPage() {
 
         <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
           <CardHeader className="text-center">
-            <CardTitle>Total Rooms</CardTitle>
+            <CardTitle>Number of Room Allocation</CardTitle>
           </CardHeader>
           <CardContent className="text-center">
-            <p className="text-3xl font-bold">{totalQuota}</p>
+            <p className="text-3xl font-bold">{totalQuota || "-"}</p>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
           <CardHeader className="text-center">
-            <CardTitle>Occupied</CardTitle>
+            <CardTitle>Number of Room Booked</CardTitle>
           </CardHeader>
           <CardContent className="text-center">
-            <p className="text-3xl font-bold">{used}</p>
+            <p className="text-3xl font-bold">{used || "-"}</p>
+            <p className="text-sm text-gray-600 mt-3">
+                          Today: <strong>{getIndianFormattedDate()}</strong>
+                        </p>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200">
           <CardHeader className="text-center">
-            <CardTitle>Available</CardTitle>
+            <CardTitle>Available Room for Booking</CardTitle>
           </CardHeader>
           <CardContent className="text-center">
-            <p className="text-3xl font-bold">{remaining}</p>
+            <p className="text-3xl font-bold">{remaining || "-"}</p>
 
             <div className="mt-3">
               <div className="w-full bg-gray-300 h-3 rounded-full">
