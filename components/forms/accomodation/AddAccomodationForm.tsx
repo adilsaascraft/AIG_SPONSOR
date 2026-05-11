@@ -236,9 +236,9 @@ export default function AccommodationForm({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Single Occupancy">Single</SelectItem>
-                      <SelectItem value="Double Occupancy">Double</SelectItem>
-                      <SelectItem value="Twin Sharing">Twin</SelectItem>
+                      <SelectItem value="Single Occupancy">Single Occupancy</SelectItem>
+                      <SelectItem value="Double Occupancy">Double Occupancy</SelectItem>
+                      <SelectItem value="Twin Sharing">Twin Sharing</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormItem>
