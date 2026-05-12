@@ -104,6 +104,7 @@ export default function RegistrationSummaryCard() {
       <div className="grid auto-rows-min gap-6 md:grid-cols-3">
 
         {/* ------------- CARD 1 ------------- */}
+        
         <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 shadow-sm hover:shadow-md transition">
           <CardHeader className="text-center">
             <CardTitle className="text-lg text-gray-700 flex items-center justify-center gap-2">

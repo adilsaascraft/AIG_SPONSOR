@@ -1,5 +1,15 @@
-export default function Home(){
- return(
-  <h1 className="text-sky-800 p-4">coming soon...</h1>
- )
+"use client";
+
+import { useParams } from "next/navigation";
+import TransferredAccomodationClient from "@/components/clients/accomodation/TransferredAccomodationClient";
+
+export default function TransferredAccomodationPage() {
+  const { eventId } = useParams();
+  if (!eventId || Array.isArray(eventId)) return null;
+
+  return (
+    <div className="p-4">
+      <TransferredAccomodationClient eventId={eventId} />
+    </div>
+  );
 }

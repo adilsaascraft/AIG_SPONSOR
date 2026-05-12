@@ -10,7 +10,7 @@ import AddAllTravelForm from "@/components/forms/travel/AddAllTravelForm";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/DataTable";
 
-import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
+import { ArrowUp, ArrowDown, ArrowUpDown, CheckCircle, XCircle } from "lucide-react";
 import { fetcher } from "@/lib/fetcher";
 import EntitySkeleton from "../../EntitySkeleton";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
@@ -130,7 +130,7 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
     },
 
     {
-      header: sortableHeader("Arrival Type"),
+      header: sortableHeader("Pickup Point Type"),
       accessorKey: "arrivalPickupPointType",
       cell: ({ row }) => (
         <span>{row.original?.arrivalPickupPointType ?? "N/A"}</span>
@@ -172,7 +172,7 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
     },
 
     {
-      header: sortableHeader("Departure Type"),
+      header: sortableHeader("Pickup Point Type"),
       accessorKey: "departurePickupPointType",
       cell: ({ row }) => (
         <span>{row.original?.departurePickupPointType ?? "N/A"}</span>
@@ -235,6 +235,27 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
     );
   },
 },
+
+{
+  header: sortableHeader("Transferred Travel"),
+  accessorKey: "isAssignedTravelService",
+  cell: ({ row }) => {
+    const assigned = row.original?.isAssignedTravelService;
+
+    return assigned ? (
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+        <CheckCircle className="h-4 w-4" />
+        Yes
+      </div>
+    ) : (
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-medium">
+        <XCircle className="h-4 w-4" />
+        No
+      </div>
+    );
+  },
+},
+
 
     {
       id: "actions",

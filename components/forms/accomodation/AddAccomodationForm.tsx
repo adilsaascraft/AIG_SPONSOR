@@ -174,18 +174,41 @@ export default function AccommodationForm({
                         <CommandList>
                           <CommandEmpty>No data</CommandEmpty>
                           <CommandGroup>
-                            {registrations.map((r: any) => (
-                              <CommandItem
-                                key={r._id}
-                                onSelect={() => {
-                                  field.onChange(r._id);
-                                  setOpenReg(false);
-                                }}
-                              >
-                                {r.name} ({r.regNum})
-                                {field.value === r._id && <Check />}
-                              </CommandItem>
-                            ))}
+                            {registrations.map((r: any) => {
+                              const label = `${r.prefix ? r.prefix + " " : ""}${r.name}`;
+                              const mobile = r.mobile || "";
+
+                              return (
+                                <CommandItem
+                                  key={r._id}
+                                  value={`${label} ${mobile} ${r.regNum || ""}`}
+                                  onSelect={() => {
+                                    field.onChange(r._id);
+                                    setOpenReg(false);
+                                  }}
+                                >
+                                  <div className="flex items-center justify-between w-full">
+
+                                    {/* LEFT SIDE */}
+                                    <div className="flex flex-col leading-tight">
+                                      <span>{label}</span>
+
+                                      {(mobile || r.regNum) && (
+                                        <span className="text-xs text-gray-500">
+                                          {[mobile, r.regNum].filter(Boolean).join(" - ")}
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {/* SELECTED ICON */}
+                                    {field.value === r._id && (
+                                      <Check className="h-4 w-4 opacity-100" />
+                                    )}
+
+                                  </div>
+                                </CommandItem>
+                              );
+                            })}
                           </CommandGroup>
                         </CommandList>
                       </Command>

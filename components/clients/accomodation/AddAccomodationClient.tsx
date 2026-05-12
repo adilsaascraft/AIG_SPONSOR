@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import AddAccomodationForm from "@/components/forms/accomodation/AddAccomodationForm";
+import { CheckCircle, XCircle } from "lucide-react";
+import { Span } from "next/dist/trace";
 
 export default function AddAccommodationClient({
   eventId,
@@ -101,61 +103,111 @@ export default function AddAccommodationClient({
     },
 
     // Delegate
-    {
-  header: "Attendee Name",
+    // Primary Attendee Name
+{
+  header: "Primary Attendee",
   cell: ({ row }) => {
     const primary = row.original.eventRegistrationId;
-    const secondary = row.original.otherEventRegistrationId;
 
     return (
-      <div className="space-y-2">
-        {/* Primary Attendee */}
-        <div>
-          <div className="font-medium">
-            {primary?.name}
-          </div>
-
-          <div className="text-xs text-gray-500">
-            {primary?.regNum}
-          </div>
+      <div>
+        <div className="font-medium">
+          {primary?.name || "N/A"}
         </div>
 
-        {/* Secondary Attendee */}
-        {row.original.roomType === "Twin Sharing" &&
-          secondary && (
-            <div className="border-t pt-2">
-              <div className="font-medium text-sky-700">
-                {secondary?.name}
-              </div>
-
-              <div className="text-xs text-gray-500">
-                {secondary?.regNum}
-              </div>
-
-              <span className="inline-block mt-1 text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">
-                Secondary Attendee
-              </span>
-            </div>
-          )}
+        <div className="text-xs text-gray-500">
+          {primary?.regNum || "N/A"}
+        </div>
       </div>
     );
   },
 },
 
-    // Secondary Attendee if Available 
+// Primary Attendee Contact Details
+{
+  header: "Contact Details",
+  cell: ({ row }) => {
+    const primary = row.original.eventRegistrationId;
 
-    {
-      header: "Contact Details",
-      cell: ({ row }) => {
-        const reg = row.original.eventRegistrationId;
-        return (
-          <div>
-            <div className="font-medium">{reg?.email}</div>
-            <div className="text-xs text-gray-500">{reg?.mobile}</div>
-          </div>
-        );
-      },
-    },
+    return (
+      <div>
+        <div className="font-medium">
+          {primary?.email || "N/A"}
+        </div>
+
+        <div className="text-xs text-gray-500">
+          {primary?.mobile || "N/A"}
+        </div>
+      </div>
+    );
+  },
+},
+
+// Secondary Attendee Name
+{
+  header: "Secondary Attendee",
+  cell: ({ row }) => {
+    const secondary = row.original.otherEventRegistrationId;
+
+    if (
+      row.original.roomType !== "Twin Sharing" ||
+      !secondary
+    ) {
+      return (
+        <span className="text-muted-foreground">
+          N/A
+        </span>
+      );
+    }
+
+    return (
+      <div className="space-y-1">
+        <div className="font-medium text-sky-700">
+          {secondary?.name || "N/A"}
+        </div>
+
+        <div className="text-xs text-gray-500">
+          {secondary?.regNum || "N/A"}
+        </div>
+
+        <span className="inline-block text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">
+          Secondary Attendee
+        </span>
+      </div>
+    );
+  },
+},
+
+// Secondary Attendee Contact Details
+{
+  header: "Contact Details",
+  cell: ({ row }) => {
+    const secondary = row.original.otherEventRegistrationId;
+
+    if (
+      row.original.roomType !== "Twin Sharing" ||
+      !secondary
+    ) {
+      return (
+        <span className="text-muted-foreground">
+          N/A
+        </span>
+      );
+    }
+
+    return (
+      <div>
+        <div className="font-medium">
+          {secondary?.email || "N/A"}
+        </div>
+
+        <div className="text-xs text-gray-500">
+          {secondary?.mobile || "N/A"}
+        </div>
+      </div>
+    );
+  },
+},
 
     // Hotel
     {
@@ -172,7 +224,7 @@ export default function AddAccommodationClient({
     // Guest
     {
       header: "Guest Name",
-      cell: ({ row }) => row.original.guestName || "Not Available",
+      cell: ({ row }) => row.original.guestName || <span className="text-gray-500">N/A</span> ,
     },
 
     // Checkin
@@ -188,6 +240,37 @@ export default function AddAccommodationClient({
       cell: ({ row }) =>
         getIndianFormattedDate(new Date(row.original.checkoutDateTime)),
     },
+
+    {
+  header: "Quota Used For This Booking",
+  cell: ({ row }) => {
+    return (
+      <div className="flex items-center justify-center font-semibold">
+        {row.original.accomodationDays?.length || 0}
+      </div>
+    );
+  },
+},
+
+{
+  header: ("Transferred Acoomodation"),
+  accessorKey: "isAssignedAccomodationService",
+  cell: ({ row }) => {
+    const assigned = row.original?.isAssignedAccomodationService;
+
+    return assigned ? (
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+        <CheckCircle className="h-4 w-4" />
+        Yes
+      </div>
+    ) : (
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-medium">
+        <XCircle className="h-4 w-4" />
+        No
+      </div>
+    );
+  },
+},
 
     // Actions
     {
@@ -240,7 +323,7 @@ export default function AddAccommodationClient({
     <div>
       {/* Header */}
      <div className="flex justify-between items-center mb-4">
-  <h1 className="text-2xl font-bold">Accommodation</h1>
+  <h1 className="text-2xl font-bold">All Accommodations</h1>
 
   <div className="flex gap-2">
     {/* ✅ CSV EXPORT */}

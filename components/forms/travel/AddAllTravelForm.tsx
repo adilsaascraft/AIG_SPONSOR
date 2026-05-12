@@ -118,7 +118,7 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
     data: agentData,
     isLoading: agentLoading,
   } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/travel-agents`,
+    `${process.env.NEXT_PUBLIC_API_URL}/api/travel-agents/active`,
     fetcher
   );
 

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { formatShortDate, getIndianFormattedDate} from "@/lib/formatIndianDate";
+import { formatShortDate, getIndianFormattedDate } from "@/lib/formatIndianDate";
 
 // --------------------
 // Types
@@ -165,8 +165,8 @@ export default function AccommodationSummaryPage() {
           <CardContent className="text-center">
             <p className="text-3xl font-bold">{used || "-"}</p>
             <p className="text-sm text-gray-600 mt-3">
-                          Today: <strong>{getIndianFormattedDate()}</strong>
-                        </p>
+              Today: <strong>{getIndianFormattedDate()}</strong>
+            </p>
           </CardContent>
         </Card>
 
@@ -216,11 +216,11 @@ export default function AccommodationSummaryPage() {
 
                 <CardContent className="text-center">
                   <p className="text-lg font-semibold">
-                    {hotel.used} / {hotel.totalQuota}
+                    {hotel.used} / {hotel.totalQuota} Rooms Booked
                   </p>
 
                   <p className="text-sm text-gray-600">
-                    Remaining: {hotel.remaining}
+                    {hotel.remaining} Rooms Available
                   </p>
 
                   <div className="mt-2">
@@ -258,8 +258,8 @@ export default function AccommodationSummaryPage() {
                   const p =
                     item.totalQuota > 0
                       ? Math.round(
-                          (item.used / item.totalQuota) * 100
-                        )
+                        (item.used / item.totalQuota) * 100
+                      )
                       : 0;
 
                   return (
@@ -267,19 +267,21 @@ export default function AccommodationSummaryPage() {
                       key={i}
                       className="p-4 rounded-md border bg-gray-50"
                     >
-                      <p className="font-medium">
+                      <p className="font-medium flex flex-col items-center text-center mt-1">
                         {formatShortDate(
                           new Date(item.date)
                         )}
                       </p>
 
-                      <p className="text-sm mt-1">
-                        {item.used}/{item.totalQuota}
-                      </p>
+                      <div className="flex flex-col items-center text-center mt-1">
+                        <p className="text-sm font-semibold">
+                          {item.used} / {item.totalQuota} Rooms Booked
+                        </p>
 
-                      <p className="text-xs text-gray-500">
-                        {item.remaining} left
-                      </p>
+                        <p className="text-xs text-gray-500">
+                          {item.remaining} Rooms Available
+                        </p>
+                      </div>
 
                       <div className="mt-2">
                         <div className="w-full bg-gray-300 h-2 rounded-full">

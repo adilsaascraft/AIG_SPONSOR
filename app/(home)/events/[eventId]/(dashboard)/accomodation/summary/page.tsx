@@ -8,7 +8,7 @@ import { fetcher } from "@/lib/fetcher";
 import { DataTable } from "@/components/DataTable";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
+import { ArrowUp, ArrowDown, ArrowUpDown, CheckCircle, XCircle } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import {
   Select,
@@ -90,30 +90,109 @@ export default function TravelPage() {
 
     // Delegate
     {
-      header: "Attendee Name",
-      cell: ({ row }) => {
-        const reg = row.original.eventRegistrationId;
-        return (
-          <div>
-            <div className="font-medium">{reg?.name}</div>
-            <div className="text-xs text-gray-500">{reg?.regNum}</div>
-          </div>
-        );
-      },
-    },
+  header: "Primary Attendee",
+  cell: ({ row }) => {
+    const primary = row.original.eventRegistrationId;
 
-     {
-      header: "Contact Details",
-      cell: ({ row }) => {
-        const reg = row.original.eventRegistrationId;
-        return (
-          <div>
-            <div className="font-medium">{reg?.email}</div>
-            <div className="text-xs text-gray-500">{reg?.mobile}</div>
-          </div>
-        );
-      },
-    },
+    return (
+      <div>
+        <div className="font-medium">
+          {primary?.name || "N/A"}
+        </div>
+
+        <div className="text-xs text-gray-500">
+          {primary?.regNum || "N/A"}
+        </div>
+      </div>
+    );
+  },
+},
+
+// Primary Attendee Contact Details
+{
+  header: "Contact Details",
+  cell: ({ row }) => {
+    const primary = row.original.eventRegistrationId;
+
+    return (
+      <div>
+        <div className="font-medium">
+          {primary?.email || "N/A"}
+        </div>
+
+        <div className="text-xs text-gray-500">
+          {primary?.mobile || "N/A"}
+        </div>
+      </div>
+    );
+  },
+},
+
+// Secondary Attendee Name
+{
+  header: "Secondary Attendee",
+  cell: ({ row }) => {
+    const secondary = row.original.otherEventRegistrationId;
+
+    if (
+      row.original.roomType !== "Twin Sharing" ||
+      !secondary
+    ) {
+      return (
+        <span className="text-muted-foreground">
+          N/A
+        </span>
+      );
+    }
+
+    return (
+      <div className="space-y-1">
+        <div className="font-medium text-sky-700">
+          {secondary?.name || "N/A"}
+        </div>
+
+        <div className="text-xs text-gray-500">
+          {secondary?.regNum || "N/A"}
+        </div>
+
+        <span className="inline-block text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">
+          Secondary Attendee
+        </span>
+      </div>
+    );
+  },
+},
+
+// Secondary Attendee Contact Details
+{
+  header: "Contact Details",
+  cell: ({ row }) => {
+    const secondary = row.original.otherEventRegistrationId;
+
+    if (
+      row.original.roomType !== "Twin Sharing" ||
+      !secondary
+    ) {
+      return (
+        <span className="text-muted-foreground">
+          N/A
+        </span>
+      );
+    }
+
+    return (
+      <div>
+        <div className="font-medium">
+          {secondary?.email || "N/A"}
+        </div>
+
+        <div className="text-xs text-gray-500">
+          {secondary?.mobile || "N/A"}
+        </div>
+      </div>
+    );
+  },
+},
 
     // Hotel
     {
@@ -130,7 +209,7 @@ export default function TravelPage() {
     // Guest
     {
       header: "Guest Name",
-      cell: ({ row }) => row.original.guestName || "Not Available",
+      cell: ({ row }) => row.original.guestName || <span className="text-gray-500">N/A</span> ,
     },
 
     // Checkin
@@ -146,6 +225,39 @@ export default function TravelPage() {
       cell: ({ row }) =>
         getIndianFormattedDate(new Date(row.original.checkoutDateTime)),
     },
+
+    {
+  header: "Quota Used For This Booking",
+  cell: ({ row }) => {
+    return (
+      <div className="flex items-center justify-center font-semibold">
+        {row.original.accomodationDays?.length || 0}
+      </div>
+    );
+  },
+},
+
+{
+  header: ("Transferred Acoomodation"),
+  accessorKey: "isAssignedAccomodationService",
+  cell: ({ row }) => {
+    const assigned = row.original?.isAssignedAccomodationService;
+
+    return assigned ? (
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+        <CheckCircle className="h-4 w-4" />
+        Yes
+      </div>
+    ) : (
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-medium">
+        <XCircle className="h-4 w-4" />
+        No
+      </div>
+    );
+  },
+},
+
+
 
   ];
 

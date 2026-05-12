@@ -207,16 +207,34 @@ export default function ConferenceRegistrationClient({
       enableSorting: false,
     },
     {
-      accessorKey: "regNum",
-      header: sortableHeader("Registration No."),
-      cell: ({ row }) => <span className="font-semibold">{row.original.regNum}</span>,
-    },
-    { accessorKey: "name", header: sortableHeader("Attendee Name") },
+  id: "attendee",
+  header: sortableHeader("Attendee Name"),
+  cell: ({ row }) => {
+    const prefix = row.original.prefix || "";
+    const name = row.original.name || "";
+    const regNum = row.original.regNum || "";
+
+    return (
+      <div className="flex flex-col leading-tight">
+        {/* Prefix + Name */}
+        <span className="font-semibold">
+          {prefix ? `${prefix} ` : ""}{name || "N/A"}
+        </span>
+
+        {/* Reg No */}
+        <span className="text-xs text-gray-500">
+          {regNum || "N/A"}
+        </span>
+      </div>
+    );
+  },
+},
+    
     { accessorKey: "gender", header: sortableHeader("Gender") },
     {
       accessorKey: "registrationSlabId.slabName",
       header: "Category",
-      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Other"}</span>,
+      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Delegate"}</span>,
     },
     {
       accessorKey: "email",
@@ -228,10 +246,95 @@ export default function ConferenceRegistrationClient({
         </div>
       ),
     },
-    { accessorKey: "address", header: "Address" },
-    { accessorKey: "city", header: "City" },
-    { accessorKey: "state", header: "State" },
-    { accessorKey: "country", header: "Country" },
+    {
+  id: "department",
+  header: "Department",
+  cell: ({ row }) => {
+    const department = row.original.department || "";
+
+    return (
+      <div className="flex flex-col leading-tight">
+        <span className="font-medium">
+          {department || "N/A"}
+        </span>
+      </div>
+    );
+  },
+},
+    
+{
+  id: "professionalInfo",
+  header: "Designation & Affiliation",
+  cell: ({ row }) => {
+    const designation = row.original.designation || "";
+    const affiliation = row.original.affiliation || "";
+
+    return (
+      <div className="flex flex-col leading-tight">
+        {/* Designation */}
+        <span className="font-medium">
+          {designation || "N/A"}
+        </span>
+
+        {/* Affiliation */}
+        <span className="text-xs text-gray-500">
+          {affiliation || "N/A"}
+        </span>
+      </div>
+    );
+  },
+},
+{
+  id: "mciInfo",
+  header: "MCI Details",
+  cell: ({ row }) => {
+    const mciNumber = row.original.mciNumber || "";
+    const mciState = row.original.mciState || "";
+
+    return (
+      <div className="flex flex-col leading-tight">
+        {/* MCI Number */}
+        <span className="font-medium">
+          {mciNumber || "N/A"}
+        </span>
+
+        {/* MCI State */}
+        <span className="text-xs text-gray-500">
+          {mciState || "N/A"}
+        </span>
+      </div>
+    );
+  },
+},
+
+{
+  id: "location",
+  header: "Address",
+  cell: ({ row }) => {
+    const address = row.original.address || "";
+    const city = row.original.city || "";
+    const state = row.original.state || "";
+    const country = row.original.country || "";
+
+    const locationLine = [city, state, country]
+      .filter(Boolean)
+      .join(", ");
+
+    return (
+      <div className="flex flex-col leading-tight">
+        {/* Address line */}
+        <span className="font-medium">
+          {address || "N/A"}
+        </span>
+
+        {/* City, State, Country */}
+        <span className="text-xs text-gray-500">
+          {locationLine || "N/A"}
+        </span>
+      </div>
+    );
+  },
+},
   ];
 
   // Loading & error
@@ -293,7 +396,6 @@ export default function ConferenceRegistrationClient({
                     mobile: r.mobile,
                     designation: r.designation,
                     affiliation: r.affiliation,
-                    mealPreference: r.mealPreference,
                     country: r.country,
                     city: r.city,
                     state: r.state,
@@ -306,7 +408,7 @@ export default function ConferenceRegistrationClient({
                     alternateMobile: r.alternateMobile,
 
                     // ✅ Slab
-                    "Slab Name": r.registrationSlabId?.slabName || "",
+                    "Slab Name": r.registrationSlabId?.slabName || "Delegate",
                     Amount: r.registrationSlabId?.amount || "",
 
                     // ✅ Flags
