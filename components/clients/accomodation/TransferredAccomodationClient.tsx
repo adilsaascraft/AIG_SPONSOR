@@ -215,7 +215,7 @@ export default function TransferredAccommodationClient({
 
     // Room Type
     {
-      header: "Room Type",
+      header: "Room Category",
       accessorKey: "roomType",
     },
 

@@ -217,7 +217,7 @@ export default function AddAccommodationClient({
 
     // Room Type
     {
-      header: "Room Type",
+      header: "Room Category",
       accessorKey: "roomType",
     },
 

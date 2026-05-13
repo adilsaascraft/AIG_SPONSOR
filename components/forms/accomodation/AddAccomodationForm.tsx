@@ -253,7 +253,7 @@ export default function AccommodationForm({
               name="roomType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Room Type *</FormLabel>
+                  <FormLabel>Room Category *</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger className="w-full p-3">
                       <SelectValue />

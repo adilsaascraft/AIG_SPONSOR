@@ -202,7 +202,7 @@ export default function TravelPage() {
 
     // Room Type
     {
-      header: "Room Type",
+      header: "Room Category",
       accessorKey: "roomType",
     },
 

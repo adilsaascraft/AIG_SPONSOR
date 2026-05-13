@@ -179,6 +179,14 @@ export default function EventCard({ event }: EventCardProps) {
             </div>
           )}
         </div>
+        <div className="flex items-center gap-2">
+            <MapPin size={16} />
+            <span>
+              {[event.city, event.state, event.country]
+                .filter(Boolean)
+                .join(", ")}
+            </span>
+          </div>
 
         {/* Countdown */}
         {event.dynamicStatus === "Upcoming" && (
