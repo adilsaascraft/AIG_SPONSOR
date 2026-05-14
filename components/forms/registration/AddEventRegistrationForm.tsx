@@ -210,7 +210,6 @@ export default function AddEventRegistrationForm({
     <div className="bg-card border rounded-2xl shadow-sm p-6">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Prefix */}
             <FormField
@@ -235,7 +234,10 @@ export default function AddEventRegistrationForm({
                 <FormItem>
                   <FormLabel>Attendee Name (As per government ID) *</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter attendee name (As per government ID)..." {...field} />
+                    <Input
+                      placeholder="Enter attendee name (As per government ID)..."
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -254,11 +256,11 @@ export default function AddEventRegistrationForm({
                       placeholder="Enter attendee email address"
                       type="email"
                       {...field}
-                      disabled={disableEmail || mode === "edit"}
+                      disabled={disableEmail || mode === 'edit'}
                       className={
-                        disableEmail || mode === "edit"
-                          ? "bg-gray-100 cursor-not-allowed"
-                          : ""
+                        disableEmail || mode === 'edit'
+                          ? 'bg-gray-100 cursor-not-allowed'
+                          : ''
                       }
                     />
                   </FormControl>
@@ -275,8 +277,11 @@ export default function AddEventRegistrationForm({
                 <FormItem>
                   <FormLabel>Mobile *</FormLabel>
                   <FormControl>
-                    <Input type="tel" {...field}
-                      placeholder="Enter attendee mobile number" />
+                    <Input
+                      type="tel"
+                      {...field}
+                      placeholder="Enter attendee mobile number"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -312,8 +317,10 @@ export default function AddEventRegistrationForm({
                 <FormItem>
                   <FormLabel>Affiliation *</FormLabel>
                   <FormControl>
-                    <Input {...field}
-                      placeholder="Enter attendee affiliation" />
+                    <Input
+                      {...field}
+                      placeholder="Enter attendee affiliation"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -328,8 +335,10 @@ export default function AddEventRegistrationForm({
                 <FormItem>
                   <FormLabel>Designation *</FormLabel>
                   <FormControl>
-                    <Input {...field}
-                      placeholder="Enter attendee designation" />
+                    <Input
+                      {...field}
+                      placeholder="Enter attendee designation"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -344,15 +353,12 @@ export default function AddEventRegistrationForm({
                 <FormItem>
                   <FormLabel>Department *</FormLabel>
                   <FormControl>
-                    <Input {...field}
-                      placeholder="Enter attendee department" />
+                    <Input {...field} placeholder="Enter attendee department" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-
-            
 
             {/* MCI */}
             <FormField
@@ -375,7 +381,7 @@ export default function AddEventRegistrationForm({
               )}
             />
 
-            {mciRegistered === "yes" && (
+            {mciRegistered === 'yes' && (
               <>
                 <FormField
                   control={form.control}
@@ -384,8 +390,10 @@ export default function AddEventRegistrationForm({
                     <FormItem>
                       <FormLabel>MCI Number</FormLabel>
                       <FormControl>
-                        <Input {...field}
-                          placeholder="Enter attendee MCI Number" />
+                        <Input
+                          {...field}
+                          placeholder="Enter attendee MCI Number"
+                        />
                       </FormControl>
                     </FormItem>
                   )}
@@ -398,8 +406,10 @@ export default function AddEventRegistrationForm({
                     <FormItem>
                       <FormLabel>MCI State</FormLabel>
                       <FormControl>
-                        <Input {...field}
-                          placeholder="Enter attendee MCI state" />
+                        <Input
+                          {...field}
+                          placeholder="Enter attendee MCI state"
+                        />
                       </FormControl>
                     </FormItem>
                   )}
@@ -415,8 +425,10 @@ export default function AddEventRegistrationForm({
                 <FormItem className="md:col-span-2">
                   <FormLabel>Address *</FormLabel>
                   <FormControl>
-                    <Textarea {...field}
-                      placeholder="Enter attendee full address" />
+                    <Textarea
+                      {...field}
+                      placeholder="Enter attendee full address"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -431,8 +443,10 @@ export default function AddEventRegistrationForm({
                 <FormItem>
                   <FormLabel>Country *</FormLabel>
                   <FormControl>
-                    <Input {...field}
-                      placeholder="Enter attendee country name" />
+                    <Input
+                      {...field}
+                      placeholder="Enter attendee country name"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -446,10 +460,37 @@ export default function AddEventRegistrationForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>State *</FormLabel>
+
                   <FormControl>
-                    <Input {...field}
-                      placeholder="Enter attendee state name" />
+                    <Input
+                      placeholder="Enter state"
+                      {...field}
+                      onChange={(e) => {
+                        let value = e.target.value
+
+                        // Remove leading spaces only
+                        value = value.replace(/^\s+/, '')
+
+                        // Allow only single spaces between words
+                        value = value.replace(/\s{2,}/g, ' ')
+
+                        // Capitalize each word
+                        value = value.replace(
+                          /\b\w+/g,
+                          (word) =>
+                            word.charAt(0).toUpperCase() +
+                            word.slice(1).toLowerCase(),
+                        )
+
+                        field.onChange(value)
+                      }}
+                      onBlur={(e) => {
+                        // Remove trailing spaces only when leaving input
+                        field.onChange(e.target.value.trim())
+                      }}
+                    />
                   </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
@@ -463,8 +504,7 @@ export default function AddEventRegistrationForm({
                 <FormItem>
                   <FormLabel>City *</FormLabel>
                   <FormControl>
-                    <Input {...field}
-                      placeholder="Enter attendee city name" />
+                    <Input {...field} placeholder="Enter attendee city name" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -483,7 +523,7 @@ export default function AddEventRegistrationForm({
                       {...field}
                       inputMode="numeric"
                       onChange={(e) =>
-                        field.onChange(e.target.value.replace(/\D/g, ""))
+                        field.onChange(e.target.value.replace(/\D/g, ''))
                       }
                       placeholder="Enter attendee pincode number"
                     />
@@ -492,8 +532,6 @@ export default function AddEventRegistrationForm({
                 </FormItem>
               )}
             />
-
-
           </div>
 
           <div className="flex justify-center pt-4">
@@ -504,15 +542,15 @@ export default function AddEventRegistrationForm({
             >
               {submitting
                 ? !isExistingUser
-                  ? "Processing..."
-                  : "Registering..."
-                : mode === "edit"
-                  ? "Update Registration"
-                  : "Confirm Registration"}
+                  ? 'Processing...'
+                  : 'Registering...'
+                : mode === 'edit'
+                  ? 'Update Registration'
+                  : 'Confirm Registration'}
             </Button>
           </div>
         </form>
       </Form>
     </div>
-  );
+  )
 }
