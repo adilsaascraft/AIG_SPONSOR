@@ -231,11 +231,7 @@ export default function ConferenceRegistrationClient({
 },
     
     { accessorKey: "gender", header: sortableHeader("Gender") },
-    {
-      accessorKey: "registrationSlabId.slabName",
-      header: "Category",
-      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Delegate"}</span>,
-    },
+    
     {
       accessorKey: "email",
       header: "Contact Details",

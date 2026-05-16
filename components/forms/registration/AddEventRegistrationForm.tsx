@@ -31,6 +31,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { prefix } from "@/lib/constants";
 
 interface Props {
   eventId: string;
@@ -211,20 +212,33 @@ export default function AddEventRegistrationForm({
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
             {/* Prefix */}
-            <FormField
-              control={form.control}
-              name="prefix"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Prefix *</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Dr, Mr, Ms..." {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+<FormField
+  control={form.control}
+  name="prefix"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Prefix *</FormLabel>
+      <FormControl>
+        <Select onValueChange={field.onChange} value={field.value || "Dr"}>
+          <SelectTrigger className="w-full p-3">
+            <SelectValue placeholder="Select Prefix" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {prefix.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
 
             {/* Name */}
             <FormField
