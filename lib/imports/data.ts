@@ -1,5 +1,3 @@
-export { timezones } from "@/data/timezones"
-export {countries} from "@/data/countries"
 export {
   organizers,
   departments,
