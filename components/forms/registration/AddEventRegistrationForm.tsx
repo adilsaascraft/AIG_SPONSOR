@@ -33,6 +33,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { prefix } from "@/lib/constants";
 import { countries, states } from "@/data/locationData";
+import { fetcher } from "@/lib/fetcher";
+import useSWR from "swr";
 
 interface Props {
   eventId: string;
@@ -53,6 +55,14 @@ export default function AddEventRegistrationForm({
   prefillEmail,
   isExistingUser,
 }: Props) {
+
+  const { data: cardProfilesData } = useSWR(
+  `${process.env.NEXT_PUBLIC_API_URL}/api/card-profiles/active`,
+  fetcher
+);
+const cardProfiles = cardProfilesData?.data || [];
+
+
   const form = useForm<EventRegistrationFormValues>({
     resolver: zodResolver(EventRegistrationFormSchema),
     defaultValues: {
@@ -60,6 +70,7 @@ export default function AddEventRegistrationForm({
       prefix: "",
       name: "",
       gender: "",
+      cardProfileId: "",
       email: prefillEmail || defaultValues?.email || "",
       mobile: "",
       affiliation: "",
@@ -97,6 +108,26 @@ export default function AddEventRegistrationForm({
   }, [prefillEmail, form]);
 
   const mciRegistered = form.watch("mciRegistered");
+
+  useEffect(() => {
+  if (!cardProfiles.length) return;
+
+  const delegateProfile = cardProfiles.find(
+    (item: any) =>
+      item.CardProfileName === "Delegate"
+  );
+
+  // Only set default if empty
+  if (
+    delegateProfile &&
+    !form.getValues("cardProfileId")
+  ) {
+    form.setValue(
+      "cardProfileId",
+      delegateProfile._id
+    );
+  }
+}, [cardProfiles, form]);
 
   /* ================= SUBMIT ================= */
 
@@ -155,8 +186,9 @@ export default function AddEventRegistrationForm({
         name: values.name,
         email: values.email,
         mobile: values.mobile,
-        prefix: values.prefix,
+        prefix: values.prefix || "Dr",
         gender: values.gender,
+        cardProfileId:values.cardProfileId,
         affiliation: values.affiliation,
         designation: values.designation,
         department: values.department,
@@ -169,8 +201,6 @@ export default function AddEventRegistrationForm({
         mciNumber: values.mciNumber || "",
         mciState: values.mciState || "",
       };
-
-      console.log("REGISTER PAYLOAD:", payload);
 
       const registerRes = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/sponsor/event/${eventId}/register`,
@@ -375,6 +405,47 @@ export default function AddEventRegistrationForm({
                 </FormItem>
               )}
             />
+                      {/* Badge Profile */}
+<FormField
+  control={form.control}
+  name="cardProfileId"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Badge Profile *</FormLabel>
+
+      <FormControl>
+        <Select
+        disabled
+          value={field.value}
+          onValueChange={field.onChange}
+        >
+          <SelectTrigger className="w-full p-3">
+            <SelectValue placeholder="Select Card Profile" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {cardProfiles
+              .sort(
+                (a: any, b: any) =>
+                  new Date(a.createdAt).getTime() -
+                  new Date(b.createdAt).getTime()
+              )
+              .map((profile: any) => (
+                <SelectItem
+                  key={profile._id}
+                  value={profile._id}
+                >
+                  {profile.CardProfileName}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+      </FormControl>
+
+      <FormMessage />
+    </FormItem>
+  )}
+/>
 
             {/* MCI */}
             <FormField
