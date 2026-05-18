@@ -56,10 +56,15 @@ export default function AddEventRegistrationForm({
   isExistingUser,
 }: Props) {
 
-  const { data: cardProfilesData } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/card-profiles/active`,
-    fetcher
-  );
+// API 
+const {
+  data: cardProfilesData,
+  isLoading: cardProfilesLoading,
+} = useSWR(
+  `${process.env.NEXT_PUBLIC_API_URL}/api/card-profiles/active`,
+  fetcher
+);
+
   const cardProfiles = cardProfilesData?.data || [];
 
 
@@ -409,46 +414,57 @@ export default function AddEventRegistrationForm({
               )}
             />
             {/* Badge Profile */}
-            <FormField
-              control={form.control}
-              name="cardProfileId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Badge Profile *</FormLabel>
+<FormField
+  control={form.control}
+  name="cardProfileId"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Badge Profile *</FormLabel>
 
-                  <FormControl>
-                    <Select
-                      disabled
-                      value={field.value || undefined}
-                      onValueChange={field.onChange}
-                    >
-                      <SelectTrigger className="w-full p-3">
-                        <SelectValue placeholder="Select Card Profile" />
-                      </SelectTrigger>
+      <FormControl>
+        <Select
+          value={field.value || undefined}
+          onValueChange={field.onChange}
+          disabled={
+            cardProfilesLoading ||
+            !!field.value
+          }
+        >
+          <SelectTrigger className="w-full p-3">
 
-                      <SelectContent>
-                        {cardProfiles
-                          .sort(
-                            (a: any, b: any) =>
-                              new Date(a.createdAt).getTime() -
-                              new Date(b.createdAt).getTime()
-                          )
-                          .map((profile: any) => (
-                            <SelectItem
-                              key={profile._id}
-                              value={profile._id}
-                            >
-                              {profile.CardProfileName}
-                            </SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
+            {cardProfilesLoading ? (
+              <span className="text-muted-foreground animate-pulse">
+                Loading badge profiles...
+              </span>
+            ) : (
+              <SelectValue placeholder="Select Badge Profile" />
+            )}
 
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          </SelectTrigger>
+
+          <SelectContent>
+            {cardProfiles
+              .sort(
+                (a: any, b: any) =>
+                  new Date(a.createdAt).getTime() -
+                  new Date(b.createdAt).getTime()
+              )
+              .map((profile: any) => (
+                <SelectItem
+                  key={profile._id}
+                  value={profile._id}
+                >
+                  {profile.CardProfileName}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+      </FormControl>
+
+      <FormMessage />
+    </FormItem>
+  )}
+/>
 
             {/* MCI */}
             <FormField
