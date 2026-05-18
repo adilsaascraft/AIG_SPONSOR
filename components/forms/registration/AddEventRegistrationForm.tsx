@@ -194,7 +194,7 @@ const {
         name: values.name,
         email: values.email,
         mobile: values.mobile,
-        prefix: values.prefix || "Dr",
+        prefix: values.prefix ,
         gender: values.gender,
         cardProfileId: values.cardProfileId,
         affiliation: values.affiliation,
@@ -261,7 +261,7 @@ const {
                 <FormItem>
                   <FormLabel>Prefix *</FormLabel>
                   <FormControl>
-                    <Select onValueChange={field.onChange} value={field.value || "Dr"}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <SelectTrigger className="w-full p-3">
                         <SelectValue placeholder="Select Prefix" />
                       </SelectTrigger>

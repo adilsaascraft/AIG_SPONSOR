@@ -6,7 +6,7 @@ export const EventRegistrationFormSchema = z
 
     // 🔹 Core User Mapping
     userId: z.string().optional(),
-    prefix: z.string().optional(),
+    prefix: z.string().min(1, 'Prefix required'),
     name: z.string().min(1, "Attendee name is required"),
     gender: z.string().min(1, "Gender is required"),
     cardProfileId: z.string().min(1, "Badge type is required"),
