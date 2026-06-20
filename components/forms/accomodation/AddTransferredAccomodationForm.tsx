@@ -152,8 +152,11 @@ export default function AddTransferredAccommodationForm({
     <div className="flex flex-col h-screen">
       <div className="flex-1 overflow-y-auto custom-scroll mb-24">
         <Form {...form}>
-          <form id="accomodation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-4">
-
+          <form
+            id="accomodation-form"
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4 p-4"
+          >
             {/* Registration */}
             <FormField
               control={form.control}
@@ -164,8 +167,11 @@ export default function AddTransferredAccommodationForm({
 
                   <Popover open={openReg} onOpenChange={setOpenReg}>
                     <PopoverTrigger asChild>
-                      <Button variant="outline" className="w-full justify-between">
-                        {field.value ? getLabel(field.value) : "Select"}
+                      <Button
+                        variant="outline"
+                        className="w-full justify-between"
+                      >
+                        {field.value ? getLabel(field.value) : 'Select'}
                         <ChevronsUpDown />
                       </Button>
                     </PopoverTrigger>
@@ -180,8 +186,8 @@ export default function AddTransferredAccommodationForm({
                               <CommandItem
                                 key={r._id}
                                 onSelect={() => {
-                                  field.onChange(r._id);
-                                  setOpenReg(false);
+                                  field.onChange(r._id)
+                                  setOpenReg(false)
                                 }}
                               >
                                 {r.name} ({r.regNum})
@@ -200,7 +206,7 @@ export default function AddTransferredAccommodationForm({
             />
 
             {/* Twin Sharing */}
-            {roomType === "Twin Sharing" && (
+            {roomType === 'Twin Sharing' && (
               <FormField
                 control={form.control}
                 name="otherEventRegistrationId"
@@ -213,7 +219,10 @@ export default function AddTransferredAccommodationForm({
                       </SelectTrigger>
                       <SelectContent>
                         {registrations
-                          .filter((r: { _id: string; }) => r._id !== form.getValues("eventRegistrationId"))
+                          .filter(
+                            (r: { _id: string }) =>
+                              r._id !== form.getValues('eventRegistrationId'),
+                          )
                           .map((r: any) => (
                             <SelectItem key={r._id} value={r._id}>
                               {r.name} ({r.regNum})
@@ -238,8 +247,12 @@ export default function AddTransferredAccommodationForm({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Single Occupancy">Single Occupancy</SelectItem>
-                      <SelectItem value="Double Occupancy">Double Occupancy</SelectItem>
+                      <SelectItem value="Single Occupancy">
+                        Single Occupancy
+                      </SelectItem>
+                      <SelectItem value="Double Occupancy">
+                        Double Occupancy
+                      </SelectItem>
                       <SelectItem value="Twin Sharing">Twin Sharing</SelectItem>
                     </SelectContent>
                   </Select>
@@ -248,7 +261,7 @@ export default function AddTransferredAccommodationForm({
             />
 
             {/* Guest Name */}
-            {roomType === "Double Occupancy" && (
+            {roomType === 'Double Occupancy' && (
               <FormField
                 control={form.control}
                 name="guestName"
@@ -331,6 +344,7 @@ export default function AddTransferredAccommodationForm({
                   <FormLabel>Checkin Date & Time *</FormLabel>
                   <FormControl>
                     <DateTimePicker
+                      disabled={false}
                       value={field.value as Date | undefined}
                       onChange={field.onChange}
                     />
@@ -349,6 +363,7 @@ export default function AddTransferredAccommodationForm({
                   <FormLabel>Checkout Date & Time *</FormLabel>
                   <FormControl>
                     <DateTimePicker
+                      disabled={false}
                       value={field.value as Date | undefined}
                       onChange={field.onChange}
                     />
@@ -357,7 +372,6 @@ export default function AddTransferredAccommodationForm({
                 </FormItem>
               )}
             />
-
           </form>
         </Form>
       </div>
@@ -376,9 +390,9 @@ export default function AddTransferredAccommodationForm({
           disabled={loading}
           className="bg-sky-800 text-white hover:bg-sky-900"
         >
-          {loading ? "Creating..." : "Create"}
+          {loading ? 'Creating...' : 'Create'}
         </Button>
       </div>
     </div>
-  );
+  )
 }

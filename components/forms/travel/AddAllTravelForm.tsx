@@ -242,7 +242,11 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
     <div className="flex flex-col h-screen">
       <div className="flex-1 overflow-y-auto custom-scroll mb-24">
         <Form {...form}>
-          <form id="travel-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-4">
+          <form
+            id="travel-form"
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4 p-4"
+          >
             <FormField
               control={form.control}
               name="eventRegistrationId"
@@ -256,9 +260,11 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                         <Button
                           variant="outline"
                           role="combobox"
-                          className={`w-full justify-between ${!field.value ? "text-muted-foreground" : ""}`}
+                          className={`w-full justify-between ${!field.value ? 'text-muted-foreground' : ''}`}
                         >
-                          {field.value ? registrationLabel(field.value) : "Select delegate"}
+                          {field.value
+                            ? registrationLabel(field.value)
+                            : 'Select delegate'}
                           <ChevronsUpDown className="ml-2 opacity-50" />
                         </Button>
                       </FormControl>
@@ -280,7 +286,11 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                         <CommandInput placeholder="Search delegate..." />
 
                         <CommandList className="max-h-full">
-                          {regLoading && <div className="p-2 text-sm">Loading delegates...</div>}
+                          {regLoading && (
+                            <div className="p-2 text-sm">
+                              Loading delegates...
+                            </div>
+                          )}
 
                           {!regLoading && registrations.length === 0 && (
                             <CommandEmpty>No delegate found.</CommandEmpty>
@@ -288,27 +298,28 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
 
                           <CommandGroup>
                             {registrations.map((r) => {
-                              const label = `${r.prefix ? r.prefix + " " : ""}${r.name}`;
-                              const mobile = r.mobile || "";
+                              const label = `${r.prefix ? r.prefix + ' ' : ''}${r.name}`
+                              const mobile = r.mobile || ''
 
                               return (
                                 <CommandItem
                                   key={r._id}
-                                  value={`${label} ${mobile} ${r.regNum || ""}`}
+                                  value={`${label} ${mobile} ${r.regNum || ''}`}
                                   onSelect={() => {
-                                    form.setValue("eventRegistrationId", r._id);
-                                    setOpenReg(false);
+                                    form.setValue('eventRegistrationId', r._id)
+                                    setOpenReg(false)
                                   }}
                                 >
                                   <div className="flex items-center justify-between w-full">
-
                                     {/* LEFT SIDE */}
                                     <div className="flex flex-col leading-tight">
                                       <span>{label}</span>
 
                                       {(mobile || r.regNum) && (
                                         <span className="text-xs text-gray-500">
-                                          {[mobile, r.regNum].filter(Boolean).join(" - ")}
+                                          {[mobile, r.regNum]
+                                            .filter(Boolean)
+                                            .join(' - ')}
                                         </span>
                                       )}
                                     </div>
@@ -317,10 +328,9 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                                     {field.value === r._id && (
                                       <Check className="opacity-100" />
                                     )}
-
                                   </div>
                                 </CommandItem>
-                              );
+                              )
                             })}
                           </CommandGroup>
                         </CommandList>
@@ -340,7 +350,11 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                 <FormItem>
                   <FormLabel> Full Name (As per Government ID) *</FormLabel>
                   <FormControl>
-                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Enter full name" />
+                    <InputWithIcon
+                      {...field}
+                      icon={<FaMap />}
+                      placeholder="Enter full name"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -369,8 +383,8 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
 
                   {brochureName && (
                     <div className="mt-2 text-sm text-green-600">
-                      {typeof brochureName === "string"
-                        ? brochureName.split("/").pop()
+                      {typeof brochureName === 'string'
+                        ? brochureName.split('/').pop()
                         : brochureName}
                     </div>
                   )}
@@ -389,7 +403,11 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                 <FormItem>
                   <FormLabel>Arrival Pickup Point *</FormLabel>
                   <FormControl>
-                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Arrival Pickup Point" />
+                    <InputWithIcon
+                      {...field}
+                      icon={<FaMap />}
+                      placeholder="Arrival Pickup Point"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -428,6 +446,7 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                   <FormLabel>Arrival Date & Time *</FormLabel>
                   <FormControl>
                     <DateTimePicker
+                      disabled={false}
                       value={field.value}
                       onChange={field.onChange}
                     />
@@ -444,7 +463,11 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                 <FormItem>
                   <FormLabel>Arrival Drop Point *</FormLabel>
                   <FormControl>
-                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Arrival Drop Point" />
+                    <InputWithIcon
+                      {...field}
+                      icon={<FaMap />}
+                      placeholder="Arrival Drop Point"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -460,7 +483,11 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                 <FormItem>
                   <FormLabel>Departure Pickup Point *</FormLabel>
                   <FormControl>
-                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Departure Pickup Point" />
+                    <InputWithIcon
+                      {...field}
+                      icon={<FaMap />}
+                      placeholder="Departure Pickup Point"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -500,6 +527,7 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                   <FormLabel>Departure Date & Time *</FormLabel>
                   <FormControl>
                     <DateTimePicker
+                      disabled={false}
                       value={field.value}
                       onChange={field.onChange}
                     />
@@ -516,13 +544,16 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                 <FormItem>
                   <FormLabel>Departure Drop Point *</FormLabel>
                   <FormControl>
-                    <InputWithIcon {...field} icon={<FaMap />} placeholder="Departure Drop Point" />
+                    <InputWithIcon
+                      {...field}
+                      icon={<FaMap />}
+                      placeholder="Departure Drop Point"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-
 
             <FormField
               control={form.control}
@@ -537,9 +568,11 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                         <Button
                           variant="outline"
                           role="combobox"
-                          className={`w-full justify-between ${!field.value ? "text-muted-foreground" : ""}`}
+                          className={`w-full justify-between ${!field.value ? 'text-muted-foreground' : ''}`}
                         >
-                          {field.value ? agentLabel(field.value) : "Select travel agent"}
+                          {field.value
+                            ? agentLabel(field.value)
+                            : 'Select travel agent'}
                           <ChevronsUpDown className="ml-2 opacity-50" />
                         </Button>
                       </FormControl>
@@ -561,7 +594,9 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                         <CommandInput placeholder="Search travel agent..." />
 
                         <CommandList>
-                          {agentLoading && <div className="p-2 text-sm">Loading agents...</div>}
+                          {agentLoading && (
+                            <div className="p-2 text-sm">Loading agents...</div>
+                          )}
 
                           {!agentLoading && agents.length === 0 && (
                             <CommandEmpty>No agent found.</CommandEmpty>
@@ -569,23 +604,25 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
 
                           <CommandGroup>
                             {agents.map((a) => {
-                              const label = `${a.agentName}${a.company ? ` (${a.company})` : ""}`;
+                              const label = `${a.agentName}${a.company ? ` (${a.company})` : ''}`
 
                               return (
                                 <CommandItem
                                   key={a._id}
                                   value={label}
                                   onSelect={() => {
-                                    form.setValue("travelAgentId", a._id);
-                                    setOpenAgent(false);
+                                    form.setValue('travelAgentId', a._id)
+                                    setOpenAgent(false)
                                   }}
                                 >
                                   <div className="flex items-center justify-between w-full">
                                     <div>{label}</div>
-                                    {field.value === a._id && <Check className="opacity-100" />}
+                                    {field.value === a._id && (
+                                      <Check className="opacity-100" />
+                                    )}
                                   </div>
                                 </CommandItem>
-                              );
+                              )
                             })}
                           </CommandGroup>
                         </CommandList>
@@ -609,10 +646,21 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
           </Button>
         </SheetClose>
 
-        <Button type="submit" form="travel-form" disabled={loading} className="bg-sky-800 text-white hover:bg-sky-900">
-          {loading ? (defaultValues?._id ? "Updating..." : "Creating...") : defaultValues?._id ? "Update" : "Create"}
+        <Button
+          type="submit"
+          form="travel-form"
+          disabled={loading}
+          className="bg-sky-800 text-white hover:bg-sky-900"
+        >
+          {loading
+            ? defaultValues?._id
+              ? 'Updating...'
+              : 'Creating...'
+            : defaultValues?._id
+              ? 'Update'
+              : 'Create'}
         </Button>
       </div>
     </div>
-  );
+  )
 }

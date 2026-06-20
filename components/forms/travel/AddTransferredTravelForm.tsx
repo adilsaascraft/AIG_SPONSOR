@@ -243,35 +243,41 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
 
 
  return (
-  <div className="flex flex-col h-screen">
-   <div className="flex-1 overflow-y-auto custom-scroll mb-24">
-    <Form {...form}>
-     <form id="travel-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-4">
-      <FormField
-       control={form.control}
-       name="eventRegistrationId"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Delegate *</FormLabel>
+   <div className="flex flex-col h-screen">
+     <div className="flex-1 overflow-y-auto custom-scroll mb-24">
+       <Form {...form}>
+         <form
+           id="travel-form"
+           onSubmit={form.handleSubmit(onSubmit)}
+           className="space-y-4 p-4"
+         >
+           <FormField
+             control={form.control}
+             name="eventRegistrationId"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Delegate *</FormLabel>
 
-         <Popover open={openReg} onOpenChange={setOpenReg}>
-          <PopoverTrigger asChild>
-           <FormControl>
-            <Button
-             variant="outline"
-             role="combobox"
-             className={`w-full justify-between ${!field.value ? "text-muted-foreground" : ""}`}
-            >
-             {field.value ? registrationLabel(field.value) : "Select delegate"}
-             <ChevronsUpDown className="ml-2 opacity-50" />
-            </Button>
-           </FormControl>
-          </PopoverTrigger>
+                 <Popover open={openReg} onOpenChange={setOpenReg}>
+                   <PopoverTrigger asChild>
+                     <FormControl>
+                       <Button
+                         variant="outline"
+                         role="combobox"
+                         className={`w-full justify-between ${!field.value ? 'text-muted-foreground' : ''}`}
+                       >
+                         {field.value
+                           ? registrationLabel(field.value)
+                           : 'Select delegate'}
+                         <ChevronsUpDown className="ml-2 opacity-50" />
+                       </Button>
+                     </FormControl>
+                   </PopoverTrigger>
 
-          <PopoverContent
-           align="start"
-           side="bottom"
-           className="
+                   <PopoverContent
+                     align="start"
+                     side="bottom"
+                     className="
             w-[var(--radix-popover-trigger-width)] 
             p-0 
             max-h-[50vh] 
@@ -279,280 +285,315 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
             md:max-h-[35vh] 
             overflow-y-auto
           "
-          >
-           <Command>
-            <CommandInput placeholder="Search delegate..." />
+                   >
+                     <Command>
+                       <CommandInput placeholder="Search delegate..." />
 
-            <CommandList className="max-h-full">
-             {regLoading && <div className="p-2 text-sm">Loading delegates...</div>}
+                       <CommandList className="max-h-full">
+                         {regLoading && (
+                           <div className="p-2 text-sm">
+                             Loading delegates...
+                           </div>
+                         )}
 
-             {!regLoading && registrations.length === 0 && (
-              <CommandEmpty>No delegate found.</CommandEmpty>
+                         {!regLoading && registrations.length === 0 && (
+                           <CommandEmpty>No delegate found.</CommandEmpty>
+                         )}
+
+                         <CommandGroup>
+                           {registrations.map(
+                             (r: {
+                               prefix: string
+                               name: any
+                               mobile: string
+                               _id: React.Key | null | undefined
+                               regNum: any
+                             }) => {
+                               const label = `${r.prefix ? r.prefix + ' ' : ''}${r.name}`
+                               const mobile = r.mobile || ''
+
+                               return (
+                                 <CommandItem
+                                   key={r._id}
+                                   value={`${label} ${mobile} ${r.regNum || ''}`}
+                                   onSelect={() => {
+                                     form.setValue('eventRegistrationId', r._id)
+                                     setOpenReg(false)
+                                   }}
+                                 >
+                                   <div className="flex items-center justify-between w-full">
+                                     {/* LEFT SIDE */}
+                                     <div className="flex flex-col leading-tight">
+                                       <span>{label}</span>
+
+                                       {(mobile || r.regNum) && (
+                                         <span className="text-xs text-gray-500">
+                                           {[mobile, r.regNum]
+                                             .filter(Boolean)
+                                             .join(' - ')}
+                                         </span>
+                                       )}
+                                     </div>
+
+                                     {/* SELECTED ICON */}
+                                     {field.value === r._id && (
+                                       <Check className="opacity-100" />
+                                     )}
+                                   </div>
+                                 </CommandItem>
+                               )
+                             },
+                           )}
+                         </CommandGroup>
+                       </CommandList>
+                     </Command>
+                   </PopoverContent>
+                 </Popover>
+
+                 <FormMessage />
+               </FormItem>
              )}
+           />
 
-             <CommandGroup>
-              {registrations.map((r: { prefix: string; name: any; mobile: string; _id: React.Key | null | undefined; regNum: any; }) => {
-               const label = `${r.prefix ? r.prefix + " " : ""}${r.name}`;
-               const mobile = r.mobile || "";
+           <FormField
+             control={form.control}
+             name="fullName"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel> Full Name (As per Government ID) *</FormLabel>
+                 <FormControl>
+                   <InputWithIcon
+                     {...field}
+                     icon={<FaMap />}
+                     placeholder="Enter full name"
+                   />
+                 </FormControl>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
 
-               return (
-                <CommandItem
-                 key={r._id}
-                 value={`${label} ${mobile} ${r.regNum || ""}`}
-                 onSelect={() => {
-                  form.setValue("eventRegistrationId", r._id);
-                  setOpenReg(false);
-                 }}
-                >
-                 <div className="flex items-center justify-between w-full">
+           <FormField
+             control={form.control}
+             name="idUpload"
+             render={() => (
+               <FormItem>
+                 <FormLabel>Upload Government ID (PDF only)</FormLabel>
 
-                  {/* LEFT SIDE */}
-                  <div className="flex flex-col leading-tight">
-                   <span>{label}</span>
+                 <Input
+                   ref={brochureInputRef}
+                   type="file"
+                   accept="application/pdf"
+                   onChange={(e) =>
+                     handleBrochureChange(e.target.files || undefined)
+                   }
+                 />
 
-                   {(mobile || r.regNum) && (
-                    <span className="text-xs text-gray-500">
-                     {[mobile, r.regNum].filter(Boolean).join(" - ")}
-                    </span>
-                   )}
-                  </div>
+                 <p className="text-xs text-gray-500 mt-1">
+                   PDF only · Min 1KB · Max 2MB
+                 </p>
 
-                  {/* SELECTED ICON */}
-                  {field.value === r._id && (
-                   <Check className="opacity-100" />
-                  )}
+                 {brochureName && (
+                   <div className="mt-2 text-sm text-green-600">
+                     {typeof brochureName === 'string'
+                       ? brochureName.split('/').pop()
+                       : brochureName}
+                   </div>
+                 )}
 
-                 </div>
-                </CommandItem>
-               );
-              })}
-             </CommandGroup>
-            </CommandList>
-           </Command>
-          </PopoverContent>
-         </Popover>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
 
-         <FormMessage />
-        </FormItem>
-       )}
-      />
+           <h3 className="text-lg font-semibold mt-4">Arrival Details</h3>
 
-      <FormField
-       control={form.control}
-       name="fullName"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel> Full Name (As per Government ID) *</FormLabel>
-         <FormControl>
-          <InputWithIcon {...field} icon={<FaMap />} placeholder="Enter full name" />
-         </FormControl>
-         <FormMessage />
-        </FormItem>
-       )}
-      />
+           <FormField
+             control={form.control}
+             name="arrivalPickupPoint"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Arrival Pickup Point *</FormLabel>
+                 <FormControl>
+                   <InputWithIcon
+                     {...field}
+                     icon={<FaMap />}
+                     placeholder="Arrival Pickup Point"
+                   />
+                 </FormControl>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
 
-      <FormField
-       control={form.control}
-       name="idUpload"
-       render={() => (
-        <FormItem>
-         <FormLabel>Upload Government ID (PDF only)</FormLabel>
+           <FormField
+             control={form.control}
+             name="arrivalPickupPointType"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Arrival Pickup Type *</FormLabel>
+                 <Select onValueChange={field.onChange} value={field.value}>
+                   <FormControl>
+                     <SelectTrigger className="w-full p-3">
+                       <SelectValue placeholder="Select type" />
+                     </SelectTrigger>
+                   </FormControl>
+                   <SelectContent>
+                     {pickupPointType.map((s) => (
+                       <SelectItem key={s.value} value={s.value}>
+                         {s.label}
+                       </SelectItem>
+                     ))}
+                   </SelectContent>
+                 </Select>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
+           <FormField
+             control={form.control}
+             name="arrivalPickupDateTime"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Arrival Date & Time *</FormLabel>
+                 <FormControl>
+                   <DateTimePicker
+                     disabled={false}
+                     value={field.value}
+                     onChange={field.onChange}
+                   />
+                 </FormControl>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
 
-         <Input
-          ref={brochureInputRef}
-          type="file"
-          accept="application/pdf"
-          onChange={(e) =>
-           handleBrochureChange(e.target.files || undefined)
-          }
-         />
+           <FormField
+             control={form.control}
+             name="arrivalDropOffPoint"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Arrival Drop Point *</FormLabel>
+                 <FormControl>
+                   <InputWithIcon
+                     {...field}
+                     icon={<FaMap />}
+                     placeholder="Arrival Drop Point"
+                   />
+                 </FormControl>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
 
-         <p className="text-xs text-gray-500 mt-1">
-          PDF only · Min 1KB · Max 2MB
-         </p>
+           <h3 className="text-lg font-semibold mt-6">Departure Details</h3>
 
-         {brochureName && (
-          <div className="mt-2 text-sm text-green-600">
-           {typeof brochureName === "string"
-            ? brochureName.split("/").pop()
-            : brochureName}
-          </div>
-         )}
+           <FormField
+             control={form.control}
+             name="departurePickupPoint"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Departure Pickup Point *</FormLabel>
+                 <FormControl>
+                   <InputWithIcon
+                     {...field}
+                     icon={<FaMap />}
+                     placeholder="Departure Pickup Point"
+                   />
+                 </FormControl>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
 
-         <FormMessage />
-        </FormItem>
-       )}
-      />
+           <FormField
+             control={form.control}
+             name="departurePickupPointType"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Departure Pickup Type *</FormLabel>
+                 <Select onValueChange={field.onChange} value={field.value}>
+                   <FormControl>
+                     <SelectTrigger className="w-full p-3">
+                       <SelectValue placeholder="Select type" />
+                     </SelectTrigger>
+                   </FormControl>
+                   <SelectContent>
+                     {pickupPointType.map((s) => (
+                       <SelectItem key={s.value} value={s.value}>
+                         {s.label}
+                       </SelectItem>
+                     ))}
+                   </SelectContent>
+                 </Select>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
 
-      <h3 className="text-lg font-semibold mt-4">Arrival Details</h3>
+           <FormField
+             control={form.control}
+             name="departurePickupDateTime"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Departure Date & Time *</FormLabel>
+                 <FormControl>
+                   <DateTimePicker
+                     disabled={false}
+                     value={field.value}
+                     onChange={field.onChange}
+                   />
+                 </FormControl>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
 
-      <FormField
-       control={form.control}
-       name="arrivalPickupPoint"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Arrival Pickup Point *</FormLabel>
-         <FormControl>
-          <InputWithIcon {...field} icon={<FaMap />} placeholder="Arrival Pickup Point" />
-         </FormControl>
-         <FormMessage />
-        </FormItem>
-       )}
-      />
+           <FormField
+             control={form.control}
+             name="departureDropOffPoint"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Departure Drop Point *</FormLabel>
+                 <FormControl>
+                   <InputWithIcon
+                     {...field}
+                     icon={<FaMap />}
+                     placeholder="Departure Drop Point"
+                   />
+                 </FormControl>
+                 <FormMessage />
+               </FormItem>
+             )}
+           />
 
-      <FormField
-       control={form.control}
-       name="arrivalPickupPointType"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Arrival Pickup Type *</FormLabel>
-         <Select onValueChange={field.onChange} value={field.value}>
-          <FormControl>
-           <SelectTrigger className="w-full p-3">
-            <SelectValue placeholder="Select type" />
-           </SelectTrigger>
-          </FormControl>
-          <SelectContent>
-           {pickupPointType.map((s) => (
-            <SelectItem key={s.value} value={s.value}>
-             {s.label}
-            </SelectItem>
-           ))}
-          </SelectContent>
-         </Select>
-         <FormMessage />
-        </FormItem>
-       )}
-      />
-      <FormField
-       control={form.control}
-       name="arrivalPickupDateTime"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Arrival Date & Time *</FormLabel>
-         <FormControl>
-          <DateTimePicker
-           value={field.value}
-           onChange={field.onChange}
-          />
-         </FormControl>
-         <FormMessage />
-        </FormItem>
-       )}
-      />
+           <FormField
+             control={form.control}
+             name="travelAgentId"
+             render={({ field }) => (
+               <FormItem>
+                 <FormLabel>Travel Agent *</FormLabel>
 
-      <FormField
-       control={form.control}
-       name="arrivalDropOffPoint"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Arrival Drop Point *</FormLabel>
-         <FormControl>
-          <InputWithIcon {...field} icon={<FaMap />} placeholder="Arrival Drop Point" />
-         </FormControl>
-         <FormMessage />
-        </FormItem>
-       )}
-      />
+                 <Popover open={openAgent} onOpenChange={setOpenAgent}>
+                   <PopoverTrigger asChild>
+                     <FormControl>
+                       <Button
+                         variant="outline"
+                         role="combobox"
+                         className={`w-full justify-between ${!field.value ? 'text-muted-foreground' : ''}`}
+                       >
+                         {field.value
+                           ? agentLabel(field.value)
+                           : 'Select travel agent'}
+                         <ChevronsUpDown className="ml-2 opacity-50" />
+                       </Button>
+                     </FormControl>
+                   </PopoverTrigger>
 
-      <h3 className="text-lg font-semibold mt-6">Departure Details</h3>
-
-      <FormField
-       control={form.control}
-       name="departurePickupPoint"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Departure Pickup Point *</FormLabel>
-         <FormControl>
-          <InputWithIcon {...field} icon={<FaMap />} placeholder="Departure Pickup Point" />
-         </FormControl>
-         <FormMessage />
-        </FormItem>
-       )}
-      />
-
-      <FormField
-       control={form.control}
-       name="departurePickupPointType"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Departure Pickup Type *</FormLabel>
-         <Select onValueChange={field.onChange} value={field.value}>
-          <FormControl>
-           <SelectTrigger className="w-full p-3">
-            <SelectValue placeholder="Select type" />
-           </SelectTrigger>
-          </FormControl>
-          <SelectContent>
-           {pickupPointType.map((s) => (
-            <SelectItem key={s.value} value={s.value}>
-             {s.label}
-            </SelectItem>
-           ))}
-          </SelectContent>
-         </Select>
-         <FormMessage />
-        </FormItem>
-       )}
-      />
-
-      <FormField
-       control={form.control}
-       name="departurePickupDateTime"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Departure Date & Time *</FormLabel>
-         <FormControl>
-          <DateTimePicker
-           value={field.value}
-           onChange={field.onChange}
-          />
-         </FormControl>
-         <FormMessage />
-        </FormItem>
-       )}
-      />
-
-      <FormField
-       control={form.control}
-       name="departureDropOffPoint"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Departure Drop Point *</FormLabel>
-         <FormControl>
-          <InputWithIcon {...field} icon={<FaMap />} placeholder="Departure Drop Point" />
-         </FormControl>
-         <FormMessage />
-        </FormItem>
-       )}
-      />
-
-
-      <FormField
-       control={form.control}
-       name="travelAgentId"
-       render={({ field }) => (
-        <FormItem>
-         <FormLabel>Travel Agent *</FormLabel>
-
-         <Popover open={openAgent} onOpenChange={setOpenAgent}>
-          <PopoverTrigger asChild>
-           <FormControl>
-            <Button
-             variant="outline"
-             role="combobox"
-             className={`w-full justify-between ${!field.value ? "text-muted-foreground" : ""}`}
-            >
-             {field.value ? agentLabel(field.value) : "Select travel agent"}
-             <ChevronsUpDown className="ml-2 opacity-50" />
-            </Button>
-           </FormControl>
-          </PopoverTrigger>
-
-          <PopoverContent
-           align="start"
-           side="bottom"
-           className="
+                   <PopoverContent
+                     align="start"
+                     side="bottom"
+                     className="
             w-[var(--radix-popover-trigger-width)] 
             p-0 
             max-h-[50vh] 
@@ -560,63 +601,78 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
             md:max-h-[35vh] 
             overflow-y-auto
           "
-          >
-           <Command>
-            <CommandInput placeholder="Search travel agent..." />
+                   >
+                     <Command>
+                       <CommandInput placeholder="Search travel agent..." />
 
-            <CommandList>
-             {agentLoading && <div className="p-2 text-sm">Loading agents...</div>}
+                       <CommandList>
+                         {agentLoading && (
+                           <div className="p-2 text-sm">Loading agents...</div>
+                         )}
 
-             {!agentLoading && agents.length === 0 && (
-              <CommandEmpty>No agent found.</CommandEmpty>
+                         {!agentLoading && agents.length === 0 && (
+                           <CommandEmpty>No agent found.</CommandEmpty>
+                         )}
+
+                         <CommandGroup>
+                           {agents.map((a) => {
+                             const label = `${a.agentName}${a.company ? ` (${a.company})` : ''}`
+
+                             return (
+                               <CommandItem
+                                 key={a._id}
+                                 value={label}
+                                 onSelect={() => {
+                                   form.setValue('travelAgentId', a._id)
+                                   setOpenAgent(false)
+                                 }}
+                               >
+                                 <div className="flex items-center justify-between w-full">
+                                   <div>{label}</div>
+                                   {field.value === a._id && (
+                                     <Check className="opacity-100" />
+                                   )}
+                                 </div>
+                               </CommandItem>
+                             )
+                           })}
+                         </CommandGroup>
+                       </CommandList>
+                     </Command>
+                   </PopoverContent>
+                 </Popover>
+
+                 <FormMessage />
+               </FormItem>
              )}
+           />
+         </form>
+       </Form>
+     </div>
 
-             <CommandGroup>
-              {agents.map((a) => {
-               const label = `${a.agentName}${a.company ? ` (${a.company})` : ""}`;
+     {/* Footer */}
+     <div className="sticky bottom-0 left-0 right-0 border-t px-6 py-4 flex justify-between bg-white">
+       <SheetClose asChild>
+         <Button type="button" variant="outline" disabled={loading}>
+           Close
+         </Button>
+       </SheetClose>
 
-               return (
-                <CommandItem
-                 key={a._id}
-                 value={label}
-                 onSelect={() => {
-                  form.setValue("travelAgentId", a._id);
-                  setOpenAgent(false);
-                 }}
-                >
-                 <div className="flex items-center justify-between w-full">
-                  <div>{label}</div>
-                  {field.value === a._id && <Check className="opacity-100" />}
-                 </div>
-                </CommandItem>
-               );
-              })}
-             </CommandGroup>
-            </CommandList>
-           </Command>
-          </PopoverContent>
-         </Popover>
-
-         <FormMessage />
-        </FormItem>
-       )}
-      />
-     </form>
-    </Form>
+       <Button
+         type="submit"
+         form="travel-form"
+         disabled={loading}
+         className="bg-sky-800 text-white hover:bg-sky-900"
+       >
+         {loading
+           ? defaultValues?._id
+             ? 'Updating...'
+             : 'Creating...'
+           : defaultValues?._id
+             ? 'Update'
+             : 'Create'}
+       </Button>
+     </div>
    </div>
-
-   {/* Footer */}
-   <div className="sticky bottom-0 left-0 right-0 border-t px-6 py-4 flex justify-between bg-white">
-    <SheetClose asChild>
-     <Button type="button" variant="outline" disabled={loading}>
-      Close
-     </Button>
-    </SheetClose>
-
-    <Button type="submit" form="travel-form" disabled={loading} className="bg-sky-800 text-white hover:bg-sky-900">
-     {loading ? (defaultValues?._id ? "Updating..." : "Creating...") : defaultValues?._id ? "Update" : "Create"}
-    </Button>
-   </div>
-  </div>
- );
+ )
 }

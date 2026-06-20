@@ -150,8 +150,11 @@ export default function AccommodationForm({
     <div className="flex flex-col h-screen">
       <div className="flex-1 overflow-y-auto custom-scroll mb-24">
         <Form {...form}>
-          <form id="accomodation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-4">
-
+          <form
+            id="accomodation-form"
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4 p-4"
+          >
             {/* Registration */}
             <FormField
               control={form.control}
@@ -162,8 +165,11 @@ export default function AccommodationForm({
 
                   <Popover open={openReg} onOpenChange={setOpenReg}>
                     <PopoverTrigger asChild>
-                      <Button variant="outline" className="w-full justify-between">
-                        {field.value ? getLabel(field.value) : "Select"}
+                      <Button
+                        variant="outline"
+                        className="w-full justify-between"
+                      >
+                        {field.value ? getLabel(field.value) : 'Select'}
                         <ChevronsUpDown />
                       </Button>
                     </PopoverTrigger>
@@ -175,27 +181,28 @@ export default function AccommodationForm({
                           <CommandEmpty>No data</CommandEmpty>
                           <CommandGroup>
                             {registrations.map((r: any) => {
-                              const label = `${r.prefix ? r.prefix + " " : ""}${r.name}`;
-                              const mobile = r.mobile || "";
+                              const label = `${r.prefix ? r.prefix + ' ' : ''}${r.name}`
+                              const mobile = r.mobile || ''
 
                               return (
                                 <CommandItem
                                   key={r._id}
-                                  value={`${label} ${mobile} ${r.regNum || ""}`}
+                                  value={`${label} ${mobile} ${r.regNum || ''}`}
                                   onSelect={() => {
-                                    field.onChange(r._id);
-                                    setOpenReg(false);
+                                    field.onChange(r._id)
+                                    setOpenReg(false)
                                   }}
                                 >
                                   <div className="flex items-center justify-between w-full">
-
                                     {/* LEFT SIDE */}
                                     <div className="flex flex-col leading-tight">
                                       <span>{label}</span>
 
                                       {(mobile || r.regNum) && (
                                         <span className="text-xs text-gray-500">
-                                          {[mobile, r.regNum].filter(Boolean).join(" - ")}
+                                          {[mobile, r.regNum]
+                                            .filter(Boolean)
+                                            .join(' - ')}
                                         </span>
                                       )}
                                     </div>
@@ -204,10 +211,9 @@ export default function AccommodationForm({
                                     {field.value === r._id && (
                                       <Check className="h-4 w-4 opacity-100" />
                                     )}
-
                                   </div>
                                 </CommandItem>
-                              );
+                              )
                             })}
                           </CommandGroup>
                         </CommandList>
@@ -221,7 +227,7 @@ export default function AccommodationForm({
             />
 
             {/* Twin Sharing */}
-            {roomType === "Twin Sharing" && (
+            {roomType === 'Twin Sharing' && (
               <FormField
                 control={form.control}
                 name="otherEventRegistrationId"
@@ -234,7 +240,10 @@ export default function AccommodationForm({
                       </SelectTrigger>
                       <SelectContent>
                         {registrations
-                          .filter((r: { _id: string; }) => r._id !== form.getValues("eventRegistrationId"))
+                          .filter(
+                            (r: { _id: string }) =>
+                              r._id !== form.getValues('eventRegistrationId'),
+                          )
                           .map((r: any) => (
                             <SelectItem key={r._id} value={r._id}>
                               {r.name} ({r.regNum})
@@ -259,8 +268,12 @@ export default function AccommodationForm({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Single Occupancy">Single Occupancy</SelectItem>
-                      <SelectItem value="Double Occupancy">Double Occupancy</SelectItem>
+                      <SelectItem value="Single Occupancy">
+                        Single Occupancy
+                      </SelectItem>
+                      <SelectItem value="Double Occupancy">
+                        Double Occupancy
+                      </SelectItem>
                       <SelectItem value="Twin Sharing">Twin Sharing</SelectItem>
                     </SelectContent>
                   </Select>
@@ -269,7 +282,7 @@ export default function AccommodationForm({
             />
 
             {/* Guest Name */}
-            {roomType === "Double Occupancy" && (
+            {roomType === 'Double Occupancy' && (
               <FormField
                 control={form.control}
                 name="guestName"
@@ -352,6 +365,7 @@ export default function AccommodationForm({
                   <FormLabel>Checkin Date & Time *</FormLabel>
                   <FormControl>
                     <DateTimePicker
+                      disabled={false}
                       value={field.value as Date | undefined}
                       onChange={field.onChange}
                     />
@@ -370,6 +384,7 @@ export default function AccommodationForm({
                   <FormLabel>Checkout Date & Time *</FormLabel>
                   <FormControl>
                     <DateTimePicker
+                      disabled={false}
                       value={field.value as Date | undefined}
                       onChange={field.onChange}
                     />
@@ -378,7 +393,6 @@ export default function AccommodationForm({
                 </FormItem>
               )}
             />
-
           </form>
         </Form>
       </div>
@@ -397,9 +411,9 @@ export default function AccommodationForm({
           disabled={loading}
           className="bg-sky-800 text-white hover:bg-sky-900"
         >
-          {loading ? "Creating..." : "Create"}
+          {loading ? 'Creating...' : 'Create'}
         </Button>
       </div>
     </div>
-  );
+  )
 }
