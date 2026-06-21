@@ -9,7 +9,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/DataTable";
 import { fetcher } from "@/lib/fetcher";
 import EntitySkeleton from "../../EntitySkeleton";
-import { formatExcelDate, getIndianFormattedDate } from "@/lib/formatIndianDate";
+import { formatExcelDate, formatExcelDateOnly, formatExcelTimeOnly, getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { toast } from "sonner";
 import { ExportCsvButton } from "@/components/ExportCsvButton";
 import {
@@ -341,40 +341,44 @@ export default function AddAccommodationClient({
           return {
             // ✅ Primary Attendee
             PrimaryRegNo: primary.regNum,
-            PrimaryName: `${primary.prefix || ""} ${primary.name || ""}`.trim(),
+            PrimaryName: `${primary.prefix || ''} ${primary.name || ''}`.trim(),
             PrimaryEmail: primary.email,
             PrimaryMobile: primary.mobile,
 
             // ✅ Secondary Attendee
-            SecondaryRegNo: secondary.regNum || "",
+            SecondaryRegNo: secondary.regNum || '',
             SecondaryName: secondary.name
-              ? `${secondary.prefix || ""} ${secondary.name || ""}`.trim()
-              : "",
-            SecondaryEmail: secondary.email || "",
-            SecondaryMobile: secondary.mobile || "",
+              ? `${secondary.prefix || ''} ${secondary.name || ''}`.trim()
+              : '',
+            SecondaryEmail: secondary.email || '',
+            SecondaryMobile: secondary.mobile || '',
 
             // ✅ Hotel
-            HotelName: hotel.hotelName || "",
-            CheckinTime: hotel.checkinTime || "",
-            CheckoutTime: hotel.checkoutTime || "",
+            HotelName: hotel.hotelName || '',
+            StandardCheckinTime: hotel.checkinTime || '',
+            StandardCheckoutTime: hotel.checkoutTime || '',
 
             // ✅ Room
             RoomType: r.roomType,
-            GuestName: r.guestName || "",
+            GuestName: r.guestName || '',
             UsedQuota: r.usedQuota,
 
+            
             // ✅ Stay
-            CheckinDateTime: formatExcelDate(r.checkinDateTime),
-            CheckoutDateTime: formatExcelDate(r.checkoutDateTime),
+            CheckinDate: formatExcelDateOnly(r.checkinDateTime),
+            CheckinTime: formatExcelTimeOnly(r.checkinDateTime),
+
+            CheckoutDate: formatExcelDateOnly(r.checkoutDateTime),
+            CheckoutTime: formatExcelTimeOnly(r.checkoutDateTime),
 
             // ✅ Accommodation Days
             AccommodationDays: (r.accomodationDays || [])
               .map((d: any) => d.date)
-              .join(", "),
+              .join(', '),
 
             // ✅ Meta
             CreatedAt: formatExcelDate(r.createdAt),
-          };
+          }
         });
       }}
     />
