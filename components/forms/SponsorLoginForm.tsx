@@ -46,32 +46,33 @@ export function SponsorLoginForm() {
   setIsLoading(true);
 
   try {
-    await apiRequest<
-      { email: string; password: string },
-      SponsorLoginResponse
-    >({
-      endpoint: "/api/sponsors/login", // ✅ correct endpoint
-      method: "POST",
-      body: {
-        email: data.email,
-        password: data.password,
+    await apiRequest<{ email: string; password: string }, SponsorLoginResponse>(
+      {
+        endpoint: '/api/sponsors/login',
+        method: 'POST',
+        body: {
+          email: data.email,
+          password: data.password,
+        },
+
+        onSuccess: (json) => {
+          localStorage.setItem('token', json.accessToken)
+
+          const user = {
+            id: json.data.id,
+            name: json.data.sponsorName,
+            email: json.data.email,
+            role: 'sponsor' as const,
+          }
+
+          localStorage.setItem('user', JSON.stringify(user))
+
+          setUser(user)
+
+          router.replace('/events')
+        },
       },
-
-      onSuccess: (json) => {
-        // ✅ store token (if NOT using httpOnly cookies)
-        localStorage.setItem("token", json.accessToken);
-
-        // ✅ normalize user (IMPORTANT)
-        setUser({
-          id: json.data.id,
-          name: json.data.sponsorName, // 🔥 normalize
-          email: json.data.email,
-          role: "sponsor",
-        });
-
-        router.replace("/events");
-      },
-    });
+    )
   } catch (err: any) {
     setError(err.message || "Login failed");
   } finally {

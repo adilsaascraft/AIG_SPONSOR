@@ -1,95 +1,32 @@
-"use client";
-import { create } from "zustand";
+'use client'
 
-type User = {
-  id: string;
-  email: string;
-  role: "sponsor" | "exhibitor";
-  name?: string;
-  sponsorName?: string;
-  exhibitorName?: string;
-};
+import { create } from 'zustand'
+
+export type User = {
+  id: string
+  name: string
+  email: string
+  role: 'sponsor' | 'exhibitor'
+}
 
 type AuthState = {
-  user: User | null;
-  setUser: (user: User | null) => void;
-  hydrateUser: () => Promise<void>;
-  logout: () => Promise<void>;
-};
+  user: User | null
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+  setUser: (user: User | null) => void
+
+  clearUser: () => void
+}
+
+export const useAuthStore = create<AuthState>((set) => ({
   user: null,
 
-  // Save logged-in user info
   setUser: (user) => {
-    set({ user });
+    set({ user })
   },
 
-  /**
-   * Hydrate user on page load (SSR-safe)
-   * Called inside layout.tsx or root provider
-   */
-  hydrateUser: async () => {
-    try {
-      // We don't know the role yet → try both
-      const base = process.env.NEXT_PUBLIC_API_URL;
+  clearUser: () => {
+    set({ user: null })
 
-      const fetchSponsor = fetch(`${base}/api/sponsors/me`, {
-        credentials: "include",
-      });
-
-      const fetchExhibitor = fetch(`${base}/api/exhibitors/me`, {
-        credentials: "include",
-      });
-
-      const [sponsorRes, exhibitorRes] = await Promise.all([
-        fetchSponsor,
-        fetchExhibitor,
-      ]);
-
-      if (sponsorRes.ok) {
-        const json = await sponsorRes.json();
-        set({ user: { ...json.data, role: "sponsor" } });
-        return;
-      }
-
-      if (exhibitorRes.ok) {
-        const json = await exhibitorRes.json();
-        set({ user: { ...json.data, role: "exhibitor" } });
-        return;
-      }
-
-      // If both fail → no user logged in
-      set({ user: null });
-    } catch (err) {
-      console.error("hydrateUser failed:", err);
-      set({ user: null });
-    }
+    localStorage.removeItem('token')
   },
-
-  /**
-   * Logout user → clears store + backend cookies
-   */
-  logout: async () => {
-    try {
-      const { user } = get();
-      const base = process.env.NEXT_PUBLIC_API_URL;
-
-      if (user?.role === "sponsor") {
-        await fetch(`${base}/api/sponsors/logout`, {
-          method: "POST",
-          credentials: "include",
-        });
-      } else if (user?.role === "exhibitor") {
-        await fetch(`${base}/api/exhibitors/logout`, {
-          method: "POST",
-          credentials: "include",
-        });
-      }
-    } catch (err) {
-      console.error("Logout error:", err);
-    } finally {
-      set({ user: null });
-    }
-  },
-}));
+}))

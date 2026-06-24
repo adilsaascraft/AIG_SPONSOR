@@ -15,16 +15,16 @@ interface SideTab {
 
 const sideTabs: SideTab[] = [
   {
-    name: "Home",
+    name: 'Home',
     icon: Home,
-    baseUrl: "",
+    baseUrl: '',
     subtabs: [],
   },
 
   {
-    name: "Dashboard",
+    name: 'Dashboard',
     icon: LayoutDashboard,
-    baseUrl: "dashboard",
+    baseUrl: 'dashboard',
     subtabs: [],
   },
   {
@@ -34,6 +34,14 @@ const sideTabs: SideTab[] = [
     subtabs: [
       { name: 'Summary', icon: FileText },
       { name: 'Add Registrations', icon: Users },
+    ],
+  },
+  {
+    name: 'Workshop',
+    icon: Users,
+    baseUrl: 'workshop',
+    subtabs: [
+      { name: 'Workshop Registrations', icon: Users },
     ],
   },
   {
@@ -58,6 +66,6 @@ const sideTabs: SideTab[] = [
       { name: 'Travel Desk Support', icon: FileText },
     ],
   },
-];
+]
 
 export default sideTabs;
