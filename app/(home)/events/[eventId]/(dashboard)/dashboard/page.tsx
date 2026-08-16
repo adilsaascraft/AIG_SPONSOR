@@ -365,14 +365,14 @@ if (isLoading && !data && !error) {
 
   {/* Quick Actions */}
   <Card className="shadow-sm border-0 rounded-2xl h-full">
-    <CardHeader className="pb-3">
+    <CardHeader>
       <CardTitle className="text-base font-semibold">
         Quick Actions
       </CardTitle>
     </CardHeader>
 
-    <CardContent>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <CardContent className="p-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
 
         {quickLinks.map(({ label, path, icon: Icon }) => (
           <Link
