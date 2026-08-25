@@ -87,7 +87,7 @@ export default function AddAccommodationClient({
   // --------------------------
   const columns: ColumnDef<any>[] = [
     {
-      id: "select",
+      id: 'select',
       header: ({ table }) => (
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
@@ -104,194 +104,190 @@ export default function AddAccommodationClient({
 
     // Delegate
     // Primary Attendee Name
-{
-  header: "Primary Attendee",
-  cell: ({ row }) => {
-    const primary = row.original.eventRegistrationId;
+    {
+      header: 'Primary Attendee',
+      cell: ({ row }) => {
+        const primary = row.original.eventRegistrationId
 
-    return (
-      <div>
-        <div className="font-medium">
-          {primary?.name || "N/A"}
-        </div>
+        return (
+          <div>
+            <div className="font-medium">{primary?.name || 'N/A'}</div>
 
-        <div className="text-xs text-gray-500">
-          {primary?.regNum || "N/A"}
-        </div>
-      </div>
-    );
-  },
-},
+            <div className="text-xs text-gray-500">
+              {primary?.regNum || 'N/A'}
+            </div>
+          </div>
+        )
+      },
+    },
 
-// Primary Attendee Contact Details
-{
-  header: "Contact Details",
-  cell: ({ row }) => {
-    const primary = row.original.eventRegistrationId;
+    // Primary Attendee Contact Details
+    {
+      header: 'Contact Details',
+      cell: ({ row }) => {
+        const primary = row.original.eventRegistrationId
 
-    return (
-      <div>
-        <div className="font-medium">
-          {primary?.email || "N/A"}
-        </div>
+        return (
+          <div>
+            <div className="font-medium">{primary?.email || 'N/A'}</div>
 
-        <div className="text-xs text-gray-500">
-          {primary?.mobile || "N/A"}
-        </div>
-      </div>
-    );
-  },
-},
+            <div className="text-xs text-gray-500">
+              {primary?.mobile || 'N/A'}
+            </div>
+          </div>
+        )
+      },
+    },
 
-// Secondary Attendee Name
-{
-  header: "Secondary Attendee",
-  cell: ({ row }) => {
-    const secondary = row.original.otherEventRegistrationId;
+    // Secondary Attendee Name
+    {
+      header: 'Secondary Attendee',
+      cell: ({ row }) => {
+        const secondary = row.original.otherEventRegistrationId
 
-    if (
-      row.original.roomType !== "Twin Sharing" ||
-      !secondary
-    ) {
-      return (
-        <span className="text-muted-foreground">
-          N/A
-        </span>
-      );
-    }
+        if (row.original.roomType !== 'Twin Sharing' || !secondary) {
+          return <span className="text-muted-foreground">N/A</span>
+        }
 
-    return (
-      <div className="space-y-1">
-        <div className="font-medium text-sky-700">
-          {secondary?.name || "N/A"}
-        </div>
+        return (
+          <div className="space-y-1">
+            <div className="font-medium text-sky-700">
+              {secondary?.name || 'N/A'}
+            </div>
 
-        <div className="text-xs text-gray-500">
-          {secondary?.regNum || "N/A"}
-        </div>
+            <div className="text-xs text-gray-500">
+              {secondary?.regNum || 'N/A'}
+            </div>
 
-        <span className="inline-block text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">
-          Secondary Attendee
-        </span>
-      </div>
-    );
-  },
-},
+            <span className="inline-block text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">
+              Secondary Attendee
+            </span>
+          </div>
+        )
+      },
+    },
 
-// Secondary Attendee Contact Details
-{
-  header: "Contact Details",
-  cell: ({ row }) => {
-    const secondary = row.original.otherEventRegistrationId;
+    // Secondary Attendee Contact Details
+    {
+      header: 'Contact Details',
+      cell: ({ row }) => {
+        const secondary = row.original.otherEventRegistrationId
 
-    if (
-      row.original.roomType !== "Twin Sharing" ||
-      !secondary
-    ) {
-      return (
-        <span className="text-muted-foreground">
-          N/A
-        </span>
-      );
-    }
+        if (row.original.roomType !== 'Twin Sharing' || !secondary) {
+          return <span className="text-muted-foreground">N/A</span>
+        }
 
-    return (
-      <div>
-        <div className="font-medium">
-          {secondary?.email || "N/A"}
-        </div>
+        return (
+          <div>
+            <div className="font-medium">{secondary?.email || 'N/A'}</div>
 
-        <div className="text-xs text-gray-500">
-          {secondary?.mobile || "N/A"}
-        </div>
-      </div>
-    );
-  },
-},
+            <div className="text-xs text-gray-500">
+              {secondary?.mobile || 'N/A'}
+            </div>
+          </div>
+        )
+      },
+    },
 
     // Hotel
     {
-      header: "Hotel Name",
+      header: 'Hotel Name',
       cell: ({ row }) => row.original.hotelId?.hotelName,
+    },
+
+    {
+      header: 'Room Category',
+      cell: ({ row }) => {
+        const category = row.original.roomCategoryId
+
+        return (
+          category?.roomCategoryName || (
+            <span className="text-muted-foreground">N/A</span>
+          )
+        )
+      },
     },
 
     // Room Type
     {
-      header: "Room Category",
-      accessorKey: "roomType",
+      header: 'Room Type',
+      accessorKey: 'roomType',
     },
 
     // Guest
     {
-      header: "Guest Name",
-      cell: ({ row }) => row.original.guestName || <span className="text-gray-500">N/A</span> ,
+      header: 'Guest Name',
+      cell: ({ row }) =>
+        row.original.guestName || <span className="text-gray-500">N/A</span>,
     },
 
     // Checkin
     {
-      header: "Check-in",
+      header: 'Check-in',
       cell: ({ row }) =>
         getIndianFormattedDate(new Date(row.original.checkinDateTime)),
     },
 
     // Checkout
     {
-      header: "Check-out",
+      header: 'Check-out',
       cell: ({ row }) =>
         getIndianFormattedDate(new Date(row.original.checkoutDateTime)),
     },
 
     {
-  header: "Quota Used For This Booking",
-  cell: ({ row }) => {
-    return (
-      <div className="flex items-center justify-center font-semibold">
-        {row.original.accomodationDays?.length || 0}
-      </div>
-    );
-  },
-},
+      header: 'Quota Used For This Booking',
+      cell: ({ row }) => {
+        return (
+          <div className="flex items-center justify-center font-semibold">
+            {row.original.accomodationDays?.length || 0}
+          </div>
+        )
+      },
+    },
 
-{
-  header: ("Transferred Acoomodation"),
-  accessorKey: "isAssignedAccomodationService",
-  cell: ({ row }) => {
-    const assigned = row.original?.isAssignedAccomodationService;
+    {
+      header: 'Transferred Acoomodation',
+      accessorKey: 'isAssignedAccomodationService',
+      cell: ({ row }) => {
+        const assigned = row.original?.isAssignedAccomodationService
 
-    return assigned ? (
-      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
-        <CheckCircle className="h-4 w-4" />
-        Yes
-      </div>
-    ) : (
-      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-medium">
-        <XCircle className="h-4 w-4" />
-        No
-      </div>
-    );
-  },
-},
+        return assigned ? (
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+            <CheckCircle className="h-4 w-4" />
+            Yes
+          </div>
+        ) : (
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-medium">
+            <XCircle className="h-4 w-4" />
+            No
+          </div>
+        )
+      },
+    },
 
     // Actions
     {
-      id: "actions",
-      header: "Actions",
+      id: 'actions',
+      header: 'Actions',
       cell: ({ row }) => {
-        const isRemoving = removingId === row.original._id;
+        const isRemoving = removingId === row.original._id
 
         return (
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="sm" className="bg-sky-800 hover:bg-sky-900">
+              <Button
+                variant="destructive"
+                size="sm"
+                className="bg-sky-800 hover:bg-sky-900"
+              >
                 Remove
               </Button>
             </AlertDialogTrigger>
 
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>
-                  Remove Accommodation?
-                </AlertDialogTitle>
+                <AlertDialogTitle>Remove Accommodation?</AlertDialogTitle>
                 <AlertDialogDescription>
                   This will remove booking and free your quota.
                 </AlertDialogDescription>
@@ -307,15 +303,15 @@ export default function AddAccommodationClient({
                   disabled={isRemoving}
                   className="bg-red-600 hover:bg-red-700"
                 >
-                  {isRemoving ? "Removing..." : "Yes, Remove"}
+                  {isRemoving ? 'Removing...' : 'Yes, Remove'}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-        );
+        )
       },
     },
-  ];
+  ]
 
   if (isLoading) return <EntitySkeleton title="Accommodation" />;
 
@@ -359,11 +355,13 @@ export default function AddAccommodationClient({
             StandardCheckoutTime: hotel.checkoutTime || '',
 
             // ✅ Room
-            RoomType: r.roomType,
+            RoomCategory: r.roomCategoryId?.roomCategoryName || '',
+            RoomType: r.roomType || '',
             GuestName: r.guestName || '',
-            UsedQuota: r.usedQuota,
+            UsedQuota: r.usedQuota || 0,
 
             
+
             // ✅ Stay
             CheckinDate: formatExcelDateOnly(r.checkinDateTime),
             CheckinTime: formatExcelTimeOnly(r.checkinDateTime),

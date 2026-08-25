@@ -4,29 +4,23 @@ export const AddAccommodationSchema = z
   .object({
     _id: z.string().optional(),
 
-    eventRegistrationId: z
-      .string()
-      .min(1, "Registration is required"),
+    eventRegistrationId: z.string().min(1, 'Registration is required'),
 
     otherEventRegistrationId: z.string().optional(),
 
-    hotelId: z
-      .string()
-      .min(1, "Hotel is required"),
+    hotelId: z.string().min(1, 'Hotel is required'),
+    
+    roomCategoryId: z.string().min(1, 'Room category is required'),
 
     checkinDateTime: z.coerce.date({
-      message: "Check-in date is required",
+      message: 'Check-in date is required',
     }),
 
     checkoutDateTime: z.coerce.date({
-      message: "Check-out date is required",
+      message: 'Check-out date is required',
     }),
 
-    roomType: z.enum([
-      "Single Occupancy",
-      "Double Occupancy",
-      "Twin Sharing",
-    ]),
+    roomType: z.enum(['Single Occupancy', 'Double Occupancy', 'Twin Sharing']),
 
     guestName: z.string().optional(),
   })
@@ -34,44 +28,40 @@ export const AddAccommodationSchema = z
   // ------------------------
   // Date Validation
   // ------------------------
-  .refine(
-    (data) => data.checkoutDateTime > data.checkinDateTime,
-    {
-      message: "Checkout must be after check-in",
-      path: ["checkoutDateTime"],
-    }
-  )
+  .refine((data) => data.checkoutDateTime > data.checkinDateTime, {
+    message: 'Checkout must be after check-in',
+    path: ['checkoutDateTime'],
+  })
 
   // ------------------------
   // Conditional Validation
   // ------------------------
   .superRefine((data, ctx) => {
     // Double Occupancy → guestName required
-    if (data.roomType === "Double Occupancy") {
-      if (!data.guestName || data.guestName.trim() === "") {
+    if (data.roomType === 'Double Occupancy') {
+      if (!data.guestName || data.guestName.trim() === '') {
         ctx.addIssue({
-          path: ["guestName"],
+          path: ['guestName'],
           code: z.ZodIssueCode.custom,
-          message: "Guest name is required for Double Occupancy",
-        });
+          message: 'Guest name is required for Double Occupancy',
+        })
       }
     }
 
     // Twin Sharing → otherEventRegistrationId required
-    if (data.roomType === "Twin Sharing") {
+    if (data.roomType === 'Twin Sharing') {
       if (
         !data.otherEventRegistrationId ||
-        data.otherEventRegistrationId.trim() === ""
+        data.otherEventRegistrationId.trim() === ''
       ) {
         ctx.addIssue({
-          path: ["otherEventRegistrationId"],
+          path: ['otherEventRegistrationId'],
           code: z.ZodIssueCode.custom,
-          message:
-            "Second registration is required for Twin Sharing",
-        });
+          message: 'Second registration is required for Twin Sharing',
+        })
       }
     }
-  });
+  })
 
 // ------------------------
 // Type Export
